@@ -1804,6 +1804,7 @@
         <button type="button" class="icon-btn" id="cmdOpenBtn">🔍 빠른 이동 (Ctrl+K)</button>
         <button type="button" class="icon-btn" id="notifToggleBtn">🔔 <span id="notifLabel">알림 끔</span></button>
         <button type="button" class="icon-btn" id="accentOpenBtn">🎨 브랜드 룩북 · 테마 (71종)</button>
+        <button type="button" class="icon-btn" id="gcalMenuOpenBtn">📆 구글 캘린더 불러오기</button>
         <button type="button" class="icon-btn" id="openTourBtn">🧭 사용법 투어</button>
         <a class="icon-btn" id="openPosterLink" href="poster.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🖼️ 앱 소개 포스터</a>
         <button type="button" class="icon-btn" id="printBtn">🖨️ 인쇄하기</button>
@@ -2037,6 +2038,7 @@
           <button type="button" class="seg-btn" id="modeCalBtn">월간 달력</button>
         </div>
         <div style="display:flex; gap:0.35rem; align-items:center;">
+          <button type="button" class="icon-btn" id="gcalQuickOpenBtn" title="구글 캘린더 일정 불러오기">📆 구글 일정</button>
           <button type="button" class="icon-btn" id="toolsToggleBtn">🛠 검색·정렬</button>
         </div>
       </div>
@@ -2518,6 +2520,50 @@
     <div class="info-box">한 줄에 할 일 하나씩 붙여넣으면 현재 선택된 목록에 한꺼번에 등록됩니다.</div>
     <textarea class="field-control" id="bulkPasteTextarea" style="min-height:9rem;" placeholder="예)&#10;교육과정 운영 계획 점검&#10;수업나눔장터 안내 공문 발송&#10;장학 협의회 자료 출력"></textarea>
     <button type="button" class="icon-btn primary" id="runBulkPasteBtn" style="justify-content:center; height:2.4rem;">일괄 등록하기</button>
+  </div>
+</div>
+
+<!-- Google Calendar iCal Import Modal -->
+<div class="modal-backdrop" id="gcalImportModal">
+  <div class="modal-card" style="max-width:540px;">
+    <div class="modal-head">
+      <h3>📆 구글 캘린더 일정 불러오기</h3>
+      <button type="button" class="icon-btn" id="closeGcalModalBtn">닫기</button>
+    </div>
+    <div class="info-box" style="font-size:0.78rem;line-height:1.5;">
+      <strong>1회만 주소 등록하면 자동 연동됩니다!</strong><br>
+      구글 캘린더 웹(PC) → <strong>설정(톱니바퀴)</strong> → 왼쪽 내 캘린더 선택 → <strong>'캘린더 통합'</strong> → <strong>'iCal 형식의 비공개 주소'</strong>를 복사해 아래에 붙여넣으세요.<br>
+      <span style="color:var(--text-muted);">※ 내 Cloudflare 서버(<code>/api/gcal</code>)가 안전하게 일정을 읽어오며, 같은 일정은 중복 생성되지 않고 자동 업데이트됩니다.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.55rem;">
+      <label style="font-size:0.76rem;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;gap:0.25rem;">
+        <span>구글 캘린더 iCal 비공개 주소 (.ics URL)</span>
+        <input type="url" class="field-control" id="gcalIcsUrlInput" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics">
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <label style="font-size:0.76rem;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;gap:0.25rem;">
+          <span>불러올 기간</span>
+          <select class="field-control" id="gcalRangeSelect">
+            <option value="recent">최근 1개월 ~ 앞으로 3개월 (추천)</option>
+            <option value="halfyear">최근 1개월 ~ 앞으로 6개월</option>
+            <option value="upcoming">오늘 이후 ~ 앞으로 1년</option>
+            <option value="all">전체 기간 (모든 일정)</option>
+          </select>
+        </label>
+        <label style="font-size:0.76rem;font-weight:700;color:var(--text-muted);display:flex;align-items:center;gap:0.4rem;margin-top:1.1rem;cursor:pointer;">
+          <input type="checkbox" id="gcalAutoSyncChk">
+          <span>앱 열 때마다 자동 동기화</span>
+        </label>
+      </div>
+      <div id="gcalSyncStatusMsg" style="font-size:0.76rem;color:var(--text-muted);min-height:1.1rem;"></div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button type="button" class="icon-btn primary" id="gcalFetchNowBtn" style="flex:1.4;justify-content:center;height:2.45rem;">🔄 저장 &amp; 구글 일정 지금 불러오기</button>
+        <label class="icon-btn" style="flex:1;justify-content:center;height:2.45rem;cursor:pointer;" title="PC에 저장한 .ics 파일 직접 가져오기">
+          📁 .ics 파일 열기
+          <input type="file" id="gcalFileInput" accept=".ics,text/calendar" style="display:none;">
+        </label>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -4015,7 +4061,7 @@
   }
 
   function loadPrefs() {
-    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', lookbookId: '', focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
+    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', lookbookId: '', gcalIcsUrl: '', gcalRange: 'recent', gcalAutoSync: false, gcalLastSync: 0, focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
     try {
       var raw = localStorage.getItem(PREF_KEY);
       if (!raw) return dft;
@@ -4032,6 +4078,10 @@
         defaultRemind: typeof p.defaultRemind === 'number' && !isNaN(p.defaultRemind) ? p.defaultRemind : 10,
         accent: p.accent || 'indigo',
         lookbookId: typeof p.lookbookId === 'string' ? p.lookbookId : '',
+        gcalIcsUrl: typeof p.gcalIcsUrl === 'string' ? p.gcalIcsUrl : '',
+        gcalRange: typeof p.gcalRange === 'string' ? p.gcalRange : 'recent',
+        gcalAutoSync: Boolean(p.gcalAutoSync),
+        gcalLastSync: typeof p.gcalLastSync === 'number' ? p.gcalLastSync : 0,
         focusRule: validRules[p.focusRule] ? p.focusRule : 'auto',
         hideNowFocus: Boolean(p.hideNowFocus),
         oneThingCollapsed: Boolean(p.oneThingCollapsed)
@@ -9001,12 +9051,246 @@
     openAccountModal();
   });
 
+  // --- Google Calendar iCal (.ics) Parser & Sync ---
+  function unescapeIcsText(str) {
+    return String(str || '')
+      .replace(/\\n/gi, '\n')
+      .replace(/\\,/g, ',')
+      .replace(/\\;/g, ';')
+      .replace(/\\\\/g, '\\')
+      .trim();
+  }
+  function parseIcsDateVal(rawVal) {
+    var val = String(rawVal || '').trim();
+    var mDate = val.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (mDate) {
+      return { date: mDate[1] + '-' + mDate[2] + '-' + mDate[3], time: '', isAllDay: true };
+    }
+    var mDt = val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/i);
+    if (mDt) {
+      if (mDt[7]) {
+        var dUtc = new Date(Date.UTC(Number(mDt[1]), Number(mDt[2]) - 1, Number(mDt[3]), Number(mDt[4]), Number(mDt[5]), Number(mDt[6])));
+        var y = dUtc.getFullYear(), mo = String(dUtc.getMonth() + 1).padStart(2, '0'), da = String(dUtc.getDate()).padStart(2, '0');
+        var hh = String(dUtc.getHours()).padStart(2, '0'), mm = String(dUtc.getMinutes()).padStart(2, '0');
+        return { date: y + '-' + mo + '-' + da, time: hh + ':' + mm, isAllDay: false };
+      }
+      return {
+        date: mDt[1] + '-' + mDt[2] + '-' + mDt[3],
+        time: mDt[4] + ':' + mDt[5],
+        isAllDay: false
+      };
+    }
+    return null;
+  }
+  function shiftIsoDate(iso, deltaDays) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return iso;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + deltaDays);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function makeSafeGcalId(uidStr) {
+    var s = String(uidStr || ''), h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    var clean = s.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28);
+    return 'gcal_' + clean + '_' + Math.abs(h).toString(36);
+  }
+  function parseIcsEvents(rawIcs) {
+    var unfolded = String(rawIcs || '').replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+    var lines = unfolded.split(/\r?\n/);
+    var events = [];
+    var cur = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line === 'BEGIN:VEVENT') { cur = {}; continue; }
+      if (line === 'END:VEVENT') { if (cur && cur.summary && cur.dtstart) events.push(cur); cur = null; continue; }
+      if (!cur) continue;
+      var colonIdx = line.indexOf(':');
+      if (colonIdx < 0) continue;
+      var prop = line.slice(0, colonIdx).split(';')[0].toUpperCase();
+      var val = line.slice(colonIdx + 1);
+      if (prop === 'UID') cur.uid = val.trim();
+      else if (prop === 'SUMMARY') cur.summary = unescapeIcsText(val);
+      else if (prop === 'DESCRIPTION') cur.description = unescapeIcsText(val);
+      else if (prop === 'LOCATION') cur.location = unescapeIcsText(val);
+      else if (prop === 'DTSTART') cur.dtstart = parseIcsDateVal(val);
+      else if (prop === 'DTEND') cur.dtend = parseIcsDateVal(val);
+    }
+    return events;
+  }
+  function importIcsTextToState(icsText, rangeMode) {
+    var events = parseIcsEvents(icsText);
+    var minDate = '', maxDate = '';
+    if (rangeMode === 'recent') { minDate = todayStr(-30); maxDate = todayStr(90); }
+    else if (rangeMode === 'halfyear') { minDate = todayStr(-30); maxDate = todayStr(180); }
+    else if (rangeMode === 'upcoming') { minDate = todayStr(0); maxDate = todayStr(365); }
+
+    var gcalListId = 'list_gcal';
+    if (!state.lists.some(function (l) { return l.id === gcalListId; })) {
+      state.lists.push({ id: gcalListId, name: '📆 구글 캘린더', color: '#0d9488', folderId: '', order: state.lists.length + 1 });
+    }
+    var added = 0, updated = 0;
+    events.forEach(function (ev) {
+      var startD = ev.dtstart.date;
+      var endD = ev.dtend ? ev.dtend.date : startD;
+      if (ev.dtstart.isAllDay && ev.dtend && endD > startD) {
+        endD = shiftIsoDate(endD, -1);
+      }
+      if (minDate && endD < minDate) return;
+      if (maxDate && startD > maxDate) return;
+
+      var startT = ev.dtstart.isAllDay ? '' : (ev.dtstart.time || '');
+      var endT = (ev.dtend && !ev.dtend.isAllDay) ? (ev.dtend.time || '') : '';
+      var noteParts = [];
+      if (ev.location) noteParts.push('📍 ' + ev.location);
+      if (ev.description) noteParts.push(ev.description);
+      var noteTxt = noteParts.join('\n\n');
+      var gid = ev.uid ? makeSafeGcalId(ev.uid + '_' + startD) : uid('gcal');
+
+      var existing = state.tasks.find(function (t) { return t.id === gid || (ev.uid && t.gcalUid === ev.uid && t.startDate === startD); });
+      if (existing) {
+        var changed = existing.title !== ev.summary || existing.startDate !== startD || existing.dueDate !== endD || existing.dueTime !== startT || (existing.endTime || '') !== endT;
+        existing.title = ev.summary;
+        existing.startDate = startD;
+        existing.dueDate = endD;
+        existing.dueTime = startT;
+        existing.endTime = endT;
+        if (noteTxt && !existing.note) existing.note = noteTxt;
+        existing.isEvent = true;
+        if (changed) { existing.updatedAt = Date.now(); updated++; }
+      } else {
+        state.tasks.unshift({
+          id: gid,
+          gcalUid: ev.uid || '',
+          title: ev.summary,
+          listId: gcalListId,
+          myDay: startD === todayStr(0),
+          isEvent: true,
+          starred: false,
+          ddayPin: false,
+          sticker: '📆',
+          done: false,
+          startDate: startD,
+          dueDate: endD,
+          dueTime: startT,
+          endTime: endT,
+          repeat: 'none',
+          note: noteTxt,
+          order: -Date.now(),
+          subtasks: [],
+          attachments: [],
+          tags: ['구글캘린더'],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        added++;
+      }
+    });
+    if (added > 0 || updated > 0) {
+      saveState();
+      renderAll();
+      if (typeof checkNotifications === 'function') checkNotifications(true);
+    }
+    return { total: events.length, added: added, updated: updated };
+  }
+  function updateGcalStatusMsg(msg, isErr) {
+    var el = document.getElementById('gcalSyncStatusMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? 'var(--danger)' : 'var(--primary)';
+  }
+  function openGcalImportModal() {
+    document.getElementById('moreMenu').classList.remove('open');
+    var urlInp = document.getElementById('gcalIcsUrlInput');
+    var rngSel = document.getElementById('gcalRangeSelect');
+    var autoChk = document.getElementById('gcalAutoSyncChk');
+    if (urlInp) urlInp.value = prefs.gcalIcsUrl || '';
+    if (rngSel) rngSel.value = prefs.gcalRange || 'recent';
+    if (autoChk) autoChk.checked = Boolean(prefs.gcalAutoSync);
+    if (prefs.gcalLastSync) {
+      updateGcalStatusMsg('마지막 동기화: ' + new Date(prefs.gcalLastSync).toLocaleString('ko-KR'), false);
+    } else {
+      updateGcalStatusMsg('', false);
+    }
+    document.getElementById('gcalImportModal').classList.add('open');
+  }
+  function syncGoogleCalendarFromUrl(silent) {
+    var url = (prefs.gcalIcsUrl || '').trim();
+    if (!url) {
+      if (!silent) updateGcalStatusMsg('iCal(.ics) 주소를 입력해 주세요.', true);
+      return;
+    }
+    var btn = document.getElementById('gcalFetchNowBtn');
+    if (btn && !silent) { btn.disabled = true; btn.textContent = '⏳ 구글 일정 불러오는 중...'; }
+    if (!silent) updateGcalStatusMsg('구글 캘린더에서 일정을 가져오는 중입니다...', false);
+    fetch('/api/gcal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (resp) {
+        if (!resp.ok || !resp.data || !resp.data.ics) {
+          var errMsg = (resp.data && resp.data.error) || '일정을 가져오지 못했습니다.';
+          if (!silent) { updateGcalStatusMsg('❌ ' + errMsg, true); showToast(errMsg); }
+          return;
+        }
+        var res = importIcsTextToState(resp.data.ics, prefs.gcalRange || 'recent');
+        prefs.gcalLastSync = Date.now();
+        savePrefs();
+        var summaryMsg = '✅ 완료! (새 일정 ' + res.added + '개 추가, ' + res.updated + '개 업데이트)';
+        if (!silent) {
+          updateGcalStatusMsg(summaryMsg, false);
+          showToast('구글 일정 동기화 완료: 새 일정 ' + res.added + '개 추가');
+        } else if (res.added > 0 || res.updated > 0) {
+          showToast('구글 캘린더에서 새 일정 ' + res.added + '개를 불러왔습니다.');
+        }
+      })
+      .catch(function () {
+        if (!silent) updateGcalStatusMsg('❌ 서버(/api/gcal)에 연결할 수 없습니다. 로컬 파일에서는 [.ics 파일 열기]를 이용해 주세요.', true);
+      })
+      .finally(function () {
+        if (btn && !silent) { btn.disabled = false; btn.textContent = '🔄 저장 & 구글 일정 지금 불러오기'; }
+      });
+  }
+  document.getElementById('gcalMenuOpenBtn').addEventListener('click', openGcalImportModal);
+  document.getElementById('gcalQuickOpenBtn').addEventListener('click', openGcalImportModal);
+  document.getElementById('closeGcalModalBtn').addEventListener('click', function () {
+    document.getElementById('gcalImportModal').classList.remove('open');
+  });
+  document.getElementById('gcalFetchNowBtn').addEventListener('click', function () {
+    prefs.gcalIcsUrl = (document.getElementById('gcalIcsUrlInput').value || '').trim();
+    prefs.gcalRange = document.getElementById('gcalRangeSelect').value || 'recent';
+    prefs.gcalAutoSync = Boolean(document.getElementById('gcalAutoSyncChk').checked);
+    savePrefs();
+    syncGoogleCalendarFromUrl(false);
+  });
+  document.getElementById('gcalAutoSyncChk').addEventListener('change', function () {
+    prefs.gcalAutoSync = Boolean(this.checked);
+    savePrefs();
+  });
+  document.getElementById('gcalFileInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var rng = document.getElementById('gcalRangeSelect').value || 'recent';
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = importIcsTextToState(String(reader.result || ''), rng);
+      updateGcalStatusMsg('✅ 파일 가져오기 완료! (새 일정 ' + res.added + '개 추가, ' + res.updated + '개 업데이트)', false);
+      showToast('캘린더 파일에서 ' + res.added + '개 일정을 가져왔습니다.');
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
   setAuthMode('login');
   syncAuthUi();
   updateLinkedFileStatus();
   renderAll();
   checkNotifications(false);
   pullFromCloud(true);
+  if (prefs.gcalAutoSync && prefs.gcalIcsUrl && location.protocol === 'https:') {
+    setTimeout(function () { syncGoogleCalendarFromUrl(true); }, 2200);
+  }
   try {
     if (!localStorage.getItem(TOUR_KEY) && state.tasks.length === 0) {
       setTimeout(openTour, 320);
