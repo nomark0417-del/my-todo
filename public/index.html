@@ -3442,21 +3442,15 @@
       folders.push(wf);
     } else {
       wf.kind = 'writing';
-      if (wf.name === '개똥글쓰기') wf.name = '글쓰기';
     }
     var hasChild = lists.some(function (l) { return l.folderId === wf.id; });
     if (!hasChild) {
       var existing = lists.find(function (l) { return l.id === WRITING_LIST_ID; });
       if (existing) {
         existing.folderId = wf.id;
-        if (existing.name === '개똥일기') existing.name = '일기';
       } else {
         lists.push({ id: WRITING_LIST_ID, name: '일기', color: '#d97706', folderId: wf.id, order: 1 });
       }
-    } else {
-      lists.forEach(function (l) {
-        if (l.id === WRITING_LIST_ID && l.name === '개똥일기') l.name = '일기';
-      });
     }
     container.folders = folders;
     container.lists = lists;
