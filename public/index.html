@@ -1622,6 +1622,145 @@
     .hero-header { background: #fff !important; color: #000 !important; border: 1px solid #000; box-shadow: none; }
     .task-card, .week-task-item, .board-task-card, .week-day-col { break-inside: avoid; box-shadow: none; }
   }
+
+  /* Brand Lookbook Theme System */
+  [data-lookbook-font="serif"] body {
+    font-family: "Noto Serif KR", "Batang", "AppleMyungjo", Georgia, serif;
+  }
+  [data-lookbook-surface="editorial"] {
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+  }
+  [data-lookbook-surface="classic"] {
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+  [data-lookbook-surface="elevated"],
+  [data-lookbook-surface="glass-glow"] {
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+  [data-lookbook-active="1"] .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  [data-lookbook-active="1"] .sidebar {
+    background: var(--surface);
+  }
+  .lookbook-modal-card {
+    max-width: 720px !important;
+    width: 96vw;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .lookbook-search-row {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .lookbook-filter-bar {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .lookbook-filter-btn {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+  .lookbook-filter-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .lookbook-filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .lookbook-scroll-area {
+    overflow-y: auto;
+    max-height: 56vh;
+    padding-right: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .lookbook-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 0.5rem;
+  }
+  .lookbook-card-btn {
+    text-align: left;
+    padding: 0.55rem 0.6rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .lookbook-card-btn:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .lookbook-card-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px var(--primary-soft);
+  }
+  .lookbook-swatch-bar {
+    display: flex;
+    height: 1.45rem;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    align-items: center;
+    padding: 0 0.35rem;
+    gap: 0.3rem;
+  }
+  .lookbook-swatch-dot {
+    width: 0.72rem;
+    height: 0.72rem;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .lookbook-swatch-pill {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 0.08rem 0.38rem;
+    border-radius: 999px;
+    margin-left: auto;
+    line-height: 1.3;
+  }
+  .lookbook-card-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lookbook-card-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 </style>
 </head>
 <body>
@@ -1652,6 +1791,10 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <span class="btn-label">다크</span>
       </button>
+      <button type="button" class="icon-btn" id="topbarLookbookBtn" title="브랜드 룩북 · 디자인 테마 선택 (71종)">
+        <span>🎨</span>
+        <span class="btn-label">룩북</span>
+      </button>
       <button type="button" class="icon-btn primary" id="backupModalBtn" title="내 DB 연결 · 무서버 파일/직통 동기화 · 백업">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="btn-label" id="accountBtnLabel">동기화 · 내 DB</span>
@@ -1660,7 +1803,7 @@
       <div class="more-menu" id="moreMenu">
         <button type="button" class="icon-btn" id="cmdOpenBtn">🔍 빠른 이동 (Ctrl+K)</button>
         <button type="button" class="icon-btn" id="notifToggleBtn">🔔 <span id="notifLabel">알림 끔</span></button>
-        <button type="button" class="icon-btn" id="accentOpenBtn">🎨 컬러 테마</button>
+        <button type="button" class="icon-btn" id="accentOpenBtn">🎨 브랜드 룩북 · 테마 (71종)</button>
         <button type="button" class="icon-btn" id="openTourBtn">🧭 사용법 투어</button>
         <a class="icon-btn" id="openPosterLink" href="poster.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🖼️ 앱 소개 포스터</a>
         <button type="button" class="icon-btn" id="printBtn">🖨️ 인쇄하기</button>
@@ -2316,14 +2459,40 @@
   </div>
 </div>
 
-<!-- Accent Theme Modal -->
+<!-- Accent & Brand Lookbook Theme Modal -->
 <div class="modal-backdrop" id="accentModal">
-  <div class="modal-card" style="max-width:420px;">
+  <div class="modal-card lookbook-modal-card">
     <div class="modal-head">
-      <h3>컬러 테마 선택</h3>
-      <button type="button" class="icon-btn" id="closeAccentBtn">닫기</button>
+      <div>
+        <h3 style="margin:0;">🎨 브랜드 디자인 룩북 · 테마 갤러리 <span class="ver-badge" id="lookbookCountBadge">71종</span></h3>
+        <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.15rem;">오빠두 디자인 시스템 인기도 순 · 색감과 디자인 분위기만 즉시 적용됩니다</div>
+      </div>
+      <div style="display:flex;gap:0.35rem;align-items:center;">
+        <button type="button" class="icon-btn" id="resetLookbookBtn" title="기본 인디고 테마로 복구">↺ 기본 테마</button>
+        <button type="button" class="icon-btn" id="closeAccentBtn">닫기</button>
+      </div>
     </div>
-    <div id="accentPaletteGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;"></div>
+    <div class="lookbook-search-row">
+      <input type="search" class="field-control" id="lookbookSearchInput" placeholder="브랜드 · 키워드 검색 (예: 닌텐도, 토스, 삼성, 넷플릭스, 클로드, 스타벅스...)" style="flex:1;min-width:200px;">
+    </div>
+    <div class="lookbook-filter-bar" id="lookbookFilterBar">
+      <button type="button" class="lookbook-filter-btn active" data-cat="all">전체</button>
+      <button type="button" class="lookbook-filter-btn" data-cat="public">공공·교육</button>
+      <button type="button" class="lookbook-filter-btn" data-cat="modern">모던·테크</button>
+      <button type="button" class="lookbook-filter-btn" data-cat="editorial">에디토리얼</button>
+      <button type="button" class="lookbook-filter-btn" data-cat="dark">다크모드</button>
+      <button type="button" class="lookbook-filter-btn" data-cat="vivid">감성·컬러</button>
+    </div>
+    <div class="lookbook-scroll-area">
+      <div>
+        <div style="font-size:0.74rem;font-weight:800;color:var(--text-muted);margin-bottom:0.4rem;">🏆 브랜드 룩북 71종 (인기도 순)</div>
+        <div class="lookbook-grid" id="lookbookStyleGrid"></div>
+      </div>
+      <div>
+        <div style="font-size:0.74rem;font-weight:800;color:var(--text-muted);margin-bottom:0.4rem;">✨ 기본 클래식 컬러 (6종)</div>
+        <div id="accentPaletteGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:0.45rem;"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2722,6 +2891,229 @@
     { id: 'purple', name: '미드나잇 퍼플', primary: '#7c3aed', dark: '#5b21b6', hover: '#6d28d9', soft: 'rgba(124,58,237,0.12)', grad: 'linear-gradient(135deg, #2e1065 0%, #7c3aed 55%, #db2777 100%)' },
     { id: 'coral', name: '선셋 코랄', primary: '#e11d48', dark: '#9f1239', hover: '#be123c', soft: 'rgba(225,29,72,0.12)', grad: 'linear-gradient(135deg, #881337 0%, #e11d48 55%, #f59e0b 100%)' },
     { id: 'slate', name: '클래식 슬레이트', primary: '#334155', dark: '#0f172a', hover: '#1e293b', soft: 'rgba(51,65,85,0.14)', grad: 'linear-gradient(135deg, #0f172a 0%, #334155 58%, #475569 100%)' }
+  ];
+
+  // --- Oppadu Brand Lookbook Theme System (71 Design Systems) ---
+  var THEME_PALETTES = {
+    'royal-blue': { name: '로얄 블루', tag: '연수/학술/기관', swatch: '#1d4ed8', bg: '#f8faff', cardBg: '#ffffff', text: '#0f172a', titleColor: '#1e3a8a', subtitleColor: '#334155', accent: '#1d4ed8', badgeBg: '#1d4ed8', badgeText: '#ffffff', badgeBorder: '#1e40af', boxBg: '#eef4ff', boxBorder: '#bfdbfe', labelBg: '#dbeafe', labelText: '#1e3a8a' },
+    'formal': { name: '딥 네이비', tag: '협의회/공식', swatch: '#0f172a', bg: '#f8fafc', cardBg: '#ffffff', text: '#0f172a', titleColor: '#0f172a', subtitleColor: '#475569', accent: '#1e293b', badgeBg: '#0f172a', badgeText: '#ffffff', badgeBorder: '#1e293b', boxBg: '#f1f5f9', boxBorder: '#cbd5e1', labelBg: '#e2e8f0', labelText: '#0f172a' },
+    'krds-public': { name: 'KRDS 공공청색', tag: '정부/공문표준', swatch: '#0B50D0', bg: '#F4F7FB', cardBg: '#ffffff', text: '#111827', titleColor: '#03163A', subtitleColor: '#334155', accent: '#0B50D0', badgeBg: '#0B50D0', badgeText: '#ffffff', badgeBorder: '#083891', boxBg: '#ECF2FE', boxBorder: '#B1CEFB', labelBg: '#D8E5FD', labelText: '#052561' },
+    'ebs-navy': { name: '아카데미 네이비', tag: '교육/방송/특강', swatch: '#102E68', bg: '#F8FAFD', cardBg: '#FFFFFF', text: '#202020', titleColor: '#102E68', subtitleColor: '#3D3D3D', accent: '#1A6FB8', badgeBg: '#102E68', badgeText: '#ffffff', badgeBorder: '#102E68', boxBg: '#F3F5FA', boxBorder: '#D5DEEF', labelBg: '#E4EAF8', labelText: '#102E68' },
+    'toss-blue': { name: '토스 클린블루', tag: '모던/핀테크', swatch: '#0064FF', bg: '#F5F7FA', cardBg: '#FFFFFF', text: '#202632', titleColor: '#191F28', subtitleColor: '#4E5968', accent: '#0064FF', badgeBg: '#E8F3FF', badgeText: '#1B64DA', badgeBorder: '#C9E2FF', boxBg: '#F4F8FF', boxBorder: '#D8E8FF', labelBg: '#E8F3FF', labelText: '#194AA6' },
+    'toss-dark': { name: '토스 다크네온', tag: '다크/IT/포럼', swatch: '#4795FF', isDark: true, bg: '#0F1115', cardBg: '#171A21', text: '#E5E8EB', titleColor: '#FFFFFF', subtitleColor: '#B0B8C1', accent: '#4795FF', badgeBg: '#133E84', badgeText: '#C2DCFF', badgeBorder: '#2C77DF', boxBg: '#151922', boxBorder: '#263248', labelBg: '#0E2B5C', labelText: '#97C6FF' },
+    'linear-dark': { name: '리니어 다크', tag: '다크/프리미엄', swatch: '#5E6AD2', isDark: true, bg: '#0D0F14', cardBg: '#151822', text: '#E2E4EC', titleColor: '#F7F8F8', subtitleColor: '#9CA3AF', accent: '#7A81E8', badgeBg: '#2F3570', badgeText: '#DEDFFA', badgeBorder: '#5E6AD2', boxBg: '#141720', boxBorder: '#292E45', labelBg: '#1F2350', labelText: '#BCC0F4' },
+    'hyundai-black': { name: '현대카드 모노', tag: '모노/레드포인트', swatch: '#000000', bg: '#F5F5F5', cardBg: '#FFFFFF', text: '#1A1A1A', titleColor: '#000000', subtitleColor: '#555555', accent: '#DA0011', badgeBg: '#000000', badgeText: '#FFFFFF', badgeBorder: '#000000', boxBg: '#F5F5F5', boxBorder: '#D4D4D4', labelBg: '#1A1A1A', labelText: '#FFFFFF' },
+    'minimal': { name: '모던 미니멀', tag: '전시/고급흑백', swatch: '#171717', bg: '#F7F7F7', cardBg: '#ffffff', text: '#171717', titleColor: '#0a0a0a', subtitleColor: '#525252', accent: '#171717', badgeBg: '#f5f5f5', badgeText: '#171717', badgeBorder: '#d4d4d4', boxBg: '#fafafa', boxBorder: '#e5e5e5', labelBg: '#f5f5f5', labelText: '#171717' },
+    'anthropic-cream': { name: '앤트로픽 크림', tag: '인문/따뜻한톤', swatch: '#CC785C', bg: '#F0EEE6', cardBg: '#FAF9F5', text: '#2B2926', titleColor: '#1C1B19', subtitleColor: '#57534E', accent: '#CC785C', badgeBg: '#CC785C', badgeText: '#FFFFFF', badgeBorder: '#B26349', boxBg: '#F5F3EC', boxBorder: '#E4E1D7', labelBg: '#F4DCD0', labelText: '#663828' },
+    'aesop-earth': { name: '이솝 베이지', tag: '전시/아포테카리', swatch: '#8C6230', bg: '#F7F1E7', cardBg: '#FCF9F3', text: '#332310', titleColor: '#2B1D0D', subtitleColor: '#6E4C25', accent: '#8C6230', badgeBg: '#4F371B', badgeText: '#F7F1E7', badgeBorder: '#4F371B', boxBg: '#F4ECE0', boxBorder: '#DBC194', labelBg: '#EBDCC2', labelText: '#332310' },
+    'sulwhasoo-gold': { name: '설화수 골드', tag: '품격/한지/귀빈', swatch: '#A6802A', bg: '#FBF8F1', cardBg: '#FFFFFF', text: '#3A342E', titleColor: '#33260A', subtitleColor: '#6B4A2E', accent: '#A6802A', badgeBg: '#513C10', badgeText: '#F7F1E3', badgeBorder: '#8C6A20', boxBg: '#F7F1E3', boxBorder: '#DBC48A', labelBg: '#EBDDBC', labelText: '#513C10' },
+    'notion-paper': { name: '노션 페이퍼', tag: '워크스페이스/문서', swatch: '#37352F', bg: '#F4F4F2', cardBg: '#FFFFFF', text: '#37352F', titleColor: '#191918', subtitleColor: '#6F6E69', accent: '#2383E2', badgeBg: '#EAE9E5', badgeText: '#37352F', badgeBorder: '#D4D2CC', boxBg: '#F7F6F3', boxBorder: '#DFDDD7', labelBg: '#EAE9E5', labelText: '#37352F' },
+    'naver-green': { name: '네이버 그린', tag: '산뜻/실용/안내', swatch: '#03C75A', bg: '#F5FAF7', cardBg: '#FFFFFF', text: '#222222', titleColor: '#015D26', subtitleColor: '#4B5563', accent: '#03C75A', badgeBg: '#03C75A', badgeText: '#FFFFFF', badgeBorder: '#02A848', boxBg: '#F2FCF6', boxBorder: '#B2EFD0', labelBg: '#E0F8EC', labelText: '#015D26' },
+    'baemin-mint': { name: '배민 2.0 민트', tag: '경쾌/청량/행사', swatch: '#00CDB7', bg: '#F2FBF9', cardBg: '#FFFFFF', text: '#1F2937', titleColor: '#07574F', subtitleColor: '#4B5563', accent: '#00A590', badgeBg: '#0CEFD3', badgeText: '#07574F', badgeBorder: '#00CDB7', boxBg: '#E8FFFB', boxBorder: '#93FDEC', labelBg: '#C5FFF5', labelText: '#07574F' },
+    'kakao-yellow': { name: '카카오 옐로우', tag: '친근/시선집중', swatch: '#FEE500', bg: '#FFFDF2', cardBg: '#FFFFFF', text: '#191919', titleColor: '#111111', subtitleColor: '#4B5563', accent: '#191919', badgeBg: '#FFE500', badgeText: '#191919', badgeBorder: '#E6CE00', boxBg: '#FFFDE6', boxBorder: '#F5E56B', labelBg: '#FFF580', labelText: '#191919' },
+    'kurly-purple': { name: '컬리 딥퍼플', tag: '프리미엄/초청', swatch: '#5F0080', bg: '#FAF7FC', cardBg: '#FFFFFF', text: '#191919', titleColor: '#3D0053', subtitleColor: '#555555', accent: '#5F0080', badgeBg: '#5F0080', badgeText: '#FFFFFF', badgeBorder: '#4F006B', boxBg: '#FAF5FC', boxBorder: '#E0B8EC', labelBg: '#F4E5F8', labelText: '#3D0053' },
+    'seoul-pop': { name: '서울 컬러 팝', tag: '축제/캠페인', swatch: '#FF0A73', bg: '#FFFDF7', cardBg: '#FFFFFF', text: '#111827', titleColor: '#111827', subtitleColor: '#4B5563', accent: '#FF0A73', badgeBg: '#FABF13', badgeText: '#111827', badgeBorder: '#000000', boxBg: '#FFF1F6', boxBorder: '#FBCFE8', labelBg: '#0082FF', labelText: '#FFFFFF' }
+  };
+
+  function mixHex(hexA, hexB, weightB) {
+    var parse = function (h) {
+      var clean = String(h || '#000000').replace('#', '');
+      var full = clean.length === 3 ? clean.split('').map(function (c) { return c + c; }).join('') : clean;
+      return [parseInt(full.slice(0, 2), 16) || 0, parseInt(full.slice(2, 4), 16) || 0, parseInt(full.slice(4, 6), 16) || 0];
+    };
+    var a = parse(hexA), b = parse(hexB);
+    var t = Math.max(0, Math.min(1, weightB));
+    var toHex = function (n) { return Math.round(n).toString(16).padStart(2, '0'); };
+    return '#' + toHex(a[0] + (b[0] - a[0]) * t) + toHex(a[1] + (b[1] - a[1]) * t) + toHex(a[2] + (b[2] - a[2]) * t);
+  }
+  function hexToRgba(hex, alpha) {
+    var clean = String(hex || '#4f46e5').replace('#', '');
+    var full = clean.length === 3 ? clean.split('').map(function (c) { return c + c; }).join('') : clean;
+    var r = parseInt(full.slice(0, 2), 16) || 0;
+    var g = parseInt(full.slice(2, 4), 16) || 0;
+    var b = parseInt(full.slice(4, 6), 16) || 0;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+  function getContrastText(hex) {
+    var clean = String(hex || '#000000').replace('#', '');
+    var full = clean.length === 3 ? clean.split('').map(function (c) { return c + c; }).join('') : clean;
+    var r = parseInt(full.slice(0, 2), 16) / 255;
+    var g = parseInt(full.slice(2, 4), 16) / 255;
+    var b = parseInt(full.slice(4, 6), 16) / 255;
+    var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return lum > 0.62 ? '#111827' : '#FFFFFF';
+  }
+  function makeBrandPalette(key, name, tag, accent, opts) {
+    opts = opts || {};
+    var isDark = Boolean(opts.isDark);
+    var bg = opts.bg || (isDark ? '#111318' : '#F6F7FB');
+    var cardBg = opts.cardBg || (isDark ? mixHex(bg, '#FFFFFF', 0.06) : '#FFFFFF');
+    if (isDark) {
+      var badgeBg = opts.badgeBg || mixHex(accent, bg, 0.56);
+      THEME_PALETTES[key] = {
+        name: name, tag: tag, swatch: opts.swatch || accent, isDark: true,
+        bg: bg, cardBg: cardBg,
+        text: opts.text || '#E5E7EB',
+        titleColor: opts.titleColor || '#FFFFFF',
+        subtitleColor: opts.subtitleColor || '#CBD5E1',
+        accent: accent,
+        badgeBg: badgeBg,
+        badgeText: opts.badgeText || (getContrastText(badgeBg) === '#111827' ? '#111827' : mixHex(accent, '#FFFFFF', 0.84)),
+        badgeBorder: opts.badgeBorder || accent,
+        boxBg: opts.boxBg || mixHex(bg, '#FFFFFF', 0.05),
+        boxBorder: opts.boxBorder || mixHex(accent, bg, 0.62),
+        labelBg: opts.labelBg || mixHex(accent, bg, 0.7),
+        labelText: opts.labelText || mixHex(accent, '#FFFFFF', 0.85)
+      };
+      return;
+    }
+    var lBadgeBg = opts.badgeBg || accent;
+    THEME_PALETTES[key] = {
+      name: name, tag: tag, swatch: opts.swatch || accent,
+      bg: bg, cardBg: cardBg,
+      text: opts.text || '#1E293B',
+      titleColor: opts.titleColor || mixHex(accent, '#0F172A', 0.52),
+      subtitleColor: opts.subtitleColor || '#475569',
+      accent: opts.uiAccent || (getContrastText(accent) === '#111827' ? mixHex(accent, '#0F172A', 0.32) : accent),
+      badgeBg: lBadgeBg,
+      badgeText: opts.badgeText || getContrastText(lBadgeBg),
+      badgeBorder: opts.badgeBorder || mixHex(lBadgeBg, '#000000', 0.14),
+      boxBg: opts.boxBg || mixHex(accent, '#FFFFFF', 0.93),
+      boxBorder: opts.boxBorder || mixHex(accent, '#FFFFFF', 0.74),
+      labelBg: opts.labelBg || mixHex(accent, '#FFFFFF', 0.84),
+      labelText: opts.labelText || mixHex(accent, '#0F172A', 0.48)
+    };
+  }
+  var BRAND_PALETTE_SPECS = [
+    ['nintendo', '닌텐도 레드', '게이밍/소비자', '#E60012', { bg: '#F9F9FB', text: '#333333', titleColor: '#1F2937' }],
+    ['samsung-pay', '삼성페이 블루', '핀테크/공식', '#1428A0', { bg: '#F7F8FD', titleColor: '#0F1E78', boxBg: '#F0F2FC', boxBorder: '#BBC5EF', labelBg: '#DFE4F8', labelText: '#10218A' }],
+    ['ant-design', '앤트 디자인 블루', '시스템/엔터프라이즈', '#1677FF', { bg: '#F5F7FA', titleColor: '#0F172A' }],
+    ['kakao-bank', '카카오뱅크 옐로우', '핀테크/시선집중', '#FFE300', { bg: '#FFFDF4', text: '#1E1E1E', titleColor: '#1E1E1E', uiAccent: '#9A8400', boxBg: '#FFFBE0', boxBorder: '#F2DE5A', labelBg: '#FFF380', labelText: '#1E1E1E' }],
+    ['naver-pay', '네이버페이 그린', '핀테크/실용', '#03C75A', { bg: '#F4FBF7', boxBg: '#F1FCF6', labelBg: '#E0F8EC', labelText: '#018236' }],
+    ['atlassian', '아틀라시안 블루', '생산성/협업', '#0052CC', { bg: '#F4F6FA', text: '#172B4D', titleColor: '#172B4D', boxBg: '#F4F5F7', boxBorder: '#DFE1E6', labelBg: '#DEEBFF', labelText: '#0747A6' }],
+    ['olive-young', '올리브영 라임', '이커머스/트렌드', '#82DC28', { bg: '#F8FCF4', text: '#1E293B', titleColor: '#244A06', uiAccent: '#589C14', boxBg: '#F4FCE9', boxBorder: '#CBF294', labelBg: '#E4F8C8', labelText: '#2A5508' }],
+    ['chzzk', '치지직 네온그린', '미디어/게이밍', '#1BB373', { bg: '#0E0F10', isDark: true, cardBg: '#16181A', boxBg: '#141917', boxBorder: '#234D3A', labelBg: '#123626', labelText: '#7CF2BE' }],
+    ['cloudflare', '클라우드플레어 오렌지', '인프라/테크', '#F38020', { bg: '#F7F7F8', text: '#1D1D1F', titleColor: '#1D1D1F', badgeBg: '#0051C3', badgeText: '#FFFFFF', badgeBorder: '#003E96' }],
+    ['google-material', '구글 머티리얼 바이올렛', '디자인시스템/모던', '#6442D6', { bg: '#FAF7FF', text: '#1C1B1D', boxBg: '#F8F1F6', boxBorder: '#DFD2F2', labelBg: '#EDE4FF', labelText: '#3E229E' }],
+    ['netflix', '넷플릭스 다크레드', '미디어/다크', '#E50914', { bg: '#141414', isDark: true, cardBg: '#1F1F1F', boxBg: '#1C1617', boxBorder: '#6B0408', labelBg: '#3D0205', labelText: '#FCBFC4' }],
+    ['daangn', '당근마켓 오렌지', '커뮤니티/친근', '#FF6F0F', { bg: '#FFF9F5', titleColor: '#662800', boxBg: '#FFF6EE', boxBorder: '#FFD8B5', labelBg: '#FFEFE0', labelText: '#8A3800' }],
+    ['hana-bank', '하나은행 틸그린', '금융/신뢰', '#008485', { bg: '#F4FAFA', text: '#222A3B', boxBg: '#F1F9F9', boxBorder: '#A9DFDD', labelBg: '#DFF4F3', labelText: '#005657' }],
+    ['zigzag', '지그재그 마젠타', '커머스/라이프', '#F55DD6', { bg: '#FFF7FD', text: '#121212', titleColor: '#5C114E' }],
+    ['musinsa', '무신사 블랙', '패션/에디토리얼', '#000000', { bg: '#F4F4F4', text: '#1A1A1A', titleColor: '#000000', boxBg: '#F5F5F5', boxBorder: '#D4D4D4', labelBg: '#1A1A1A', labelText: '#FFFFFF' }],
+    ['stibee', '스티비 코랄레드', '마케팅/뉴스레터', '#FF6464', { bg: '#FFF9F9', text: '#202124', boxBg: '#FFF8F8', boxBorder: '#FFD6D6', labelBg: '#FFEAEA', labelText: '#991B1B' }],
+    ['grafana', '그라파나 다크오렌지', '모니터링/인프라', '#F46800', { bg: '#181B1F', isDark: true, cardBg: '#20242A', boxBg: '#1E2126', boxBorder: '#633412', labelBg: '#42220B', labelText: '#FFD1AD' }],
+    ['airtable', '에어테이블 골드', '생산성/워크스페이스', '#FCB400', { bg: '#FFFCF2', text: '#1F1F1F', titleColor: '#4A3400', uiAccent: '#C98A00' }],
+    ['tiffany', '티파니 민트블루', '럭셔리/초청', '#81D8D0', { bg: '#F5FCFB', text: '#000000', titleColor: '#0E423D', uiAccent: '#2C8C84', boxBg: '#F2FBFA', boxBorder: '#B7ECE7', labelBg: '#D8F5F2', labelText: '#0E423D' }],
+    ['cu-purple', 'CU 퍼플&그린', '리테일/편의', '#693B97', { bg: '#F7F4FB', titleColor: '#3B1E59', boxBg: '#F3EEFA', boxBorder: '#D6C8EB', labelBg: '#E9E7F6', labelText: '#3B1E59' }],
+    ['yogiyo', '요기요 비비드핑크', '푸드/이벤트', '#FA0050', { bg: '#FFF7F9', boxBg: '#FFF1F5', boxBorder: '#FFD0DD', labelBg: '#FFE0EA', labelText: '#A60035' }],
+    ['kia-midnight', '기아 미드나잇', '모빌리티/모던', '#05141F', { bg: '#F5F6F7', text: '#05141F', titleColor: '#05141F', boxBg: '#F8F8F8', boxBorder: '#DADBDC', labelBg: '#05141F', labelText: '#FFFFFF' }],
+    ['lg-red', 'LG 액티브레드', '전자/소비자', '#EA1917', { bg: '#FAF7F7', text: '#111111', titleColor: '#111111' }],
+    ['kakao-pay', '카카오페이 옐로우', '페이/생활', '#FEE500', { bg: '#FFFEF7', text: '#191919', titleColor: '#191919', uiAccent: '#9A8700', boxBg: '#FFFEF0', boxBorder: '#F5E56B', labelBg: '#FFF580', labelText: '#191919' }],
+    ['perplexity', '퍼플렉시티 틸', 'AI/리서치', '#1FB8CD', { bg: '#F3F3EE', text: '#13343B', titleColor: '#13343B', uiAccent: '#137B8A', boxBg: '#F8F8F5', boxBorder: '#C8E6EB', labelBg: '#DCF3F6', labelText: '#13343B' }],
+    ['canva-violet', '캔바 크리에이티브', '디자인/창작', '#7D2AE7', { bg: '#FAF7FF', text: '#0E1318' }],
+    ['bilibili-pink', '빌리빌리 핑크', '미디어/커뮤니티', '#FF6699', { bg: '#FFF7FA', text: '#18191C' }],
+    ['gentle-monster', '젠틀몬스터 아방가르드', '패션/전시', '#111111', { bg: '#F3F4F6', text: '#111111', titleColor: '#111111', boxBg: '#FAFAFA', boxBorder: '#D8D8D8', labelBg: '#111111', labelText: '#FFFFFF' }],
+    ['kt-red', 'KT 레드&블랙', '통신/미디어', '#FE2E36', { bg: '#FAF7F7', text: '#191A1B', titleColor: '#071118' }],
+    ['class101', '클래스101 오렌지', '교육/클래스', '#FF5D00', { bg: '#FFF8F5', text: '#0C0C0C' }],
+    ['kb-yellow', 'KB 스타뱅킹 골드', '금융/신뢰', '#FFBC00', { bg: '#FFFDF5', text: '#1A1A1A', titleColor: '#3D2C00', uiAccent: '#B88400', boxBg: '#FFFBE6', boxBorder: '#FFE780', labelBg: '#FFF3B3', labelText: '#3D2C00' }],
+    ['ms-excel', 'MS 엑셀 포레스트', '생산성/문서', '#107C41', { bg: '#E4F1DF', text: '#0E1726', titleColor: '#0A4D28', boxBg: '#F3FAF1', boxBorder: '#B7DFC2', labelBg: '#D4EFDC', labelText: '#0A4D28' }],
+    ['deliveroo', '딜리버루 시안민트', '서비스/안내', '#00CCBC', { bg: '#F2FCFB', titleColor: '#005C55', uiAccent: '#008F85', boxBg: '#E6FAF8', boxBorder: '#8CE8E0', labelBg: '#C0F2EE', labelText: '#005C55' }],
+    ['hyundai-motor', '현대자동차 네이비', '모빌리티/프리미엄', '#002C5F', { bg: '#F6F3F2', text: '#141414', titleColor: '#002C5F', boxBg: '#F9F7F6', boxBorder: '#D2DAE4', labelBg: '#E4DCD3', labelText: '#002C5F' }],
+    ['sk-telecom', 'SK텔레콤 인디고', '통신/AI', '#3617CE', { bg: '#F6F5FD', text: '#14142B', boxBg: '#F5F4FC', boxBorder: '#D1C8FA', labelBg: '#ECE8FD', labelText: '#260E96' }],
+    ['instagram', '인스타그램 로즈', '소셜/미디어', '#E1306C', { bg: '#FFF7FA', text: '#262626' }],
+    ['amorepacific', '아모레퍼시픽 퓨어', '뷰티/미니멀', '#121212', { bg: '#F7F7F7', text: '#121212', titleColor: '#121212', boxBg: '#FAFAFA', boxBorder: '#E5E5E5', labelBg: '#F0F0F0', labelText: '#121212' }],
+    ['sungsimdang', '성심당 클래식레드', '브랜드/장인', '#D71920', { bg: '#FBF7F0', text: '#211D18', titleColor: '#5C1114', boxBg: '#F8F2E8', boxBorder: '#EAD5C9', labelBg: '#F9E1DF', labelText: '#7A1115' }],
+    ['kakao-t', '카카오T 모빌리티', '모빌리티/이동', '#FAE100', { bg: '#FFFEF5', text: '#191919', titleColor: '#191919', uiAccent: '#9A8700', boxBg: '#FFFEF0', boxBorder: '#FFEE47', labelBg: '#FFFCC2', labelText: '#191919' }],
+    ['starbucks', '스타벅스 딥그린', '카페/라운지', '#00704A', { bg: '#F7F6F2', text: '#1E3932', titleColor: '#1E3932', boxBg: '#F2F5F3', boxBorder: '#C7DDD3', labelBg: '#E3F0EA', labelText: '#1E3932' }],
+    ['disney-plus', '디즈니+ 미드나잇', '미디어/다크', '#02D6E8', { bg: '#040714', isDark: true, cardBg: '#0C1226', boxBg: '#091024', boxBorder: '#154B63', labelBg: '#0E2D45', labelText: '#BDF7FA' }],
+    ['shinhan-sol', '신한 쏠 블루', '금융/신뢰', '#0046FF', { bg: '#F4F7FB', text: '#171B24', titleColor: '#00278F', boxBg: '#EDF3FF', boxBorder: '#C9DAFF', labelBg: '#E0EAFF', labelText: '#00278F' }],
+    ['obsidian', '옵시디언 다크퍼플', '지식/노트', '#7852EE', { bg: '#16151D', isDark: true, cardBg: '#201E29', boxBg: '#1C1A24', boxBorder: '#43317D', labelBg: '#2D2159', labelText: '#DFD5FF' }],
+    ['yanolja', '야놀자 마젠타핑크', '여가/트래블', '#FF3478', { bg: '#FFF7FA', boxBg: '#FFF0F5', boxBorder: '#FFB2CB', labelBg: '#FFD9E7', labelText: '#9E1144' }],
+    ['yeogi-eottae', '여기어때 코랄레드', '트래블/행사', '#F7323F', { bg: '#FFF7F7', boxBg: '#FFF5F5', boxBorder: '#FDB8B4', labelBg: '#FFEDEA', labelText: '#A81520' }],
+    ['zigbang', '직방 오렌지', '공간/주거', '#FF6905', { bg: '#FFF9F5', text: '#1A1A1A', boxBg: '#FFF7F0', boxBorder: '#FFC8A3', labelBg: '#FFE8D9', labelText: '#9E3E00' }],
+    ['nexon', '넥슨 다크골드', '게이밍/이벤트', '#FFC600', { bg: '#121316', isDark: true, cardBg: '#1B1D22', boxBg: '#191B20', boxBorder: '#59480D', labelBg: '#3D3106', labelText: '#FFE985', badgeBg: '#FFC600', badgeText: '#111111' }],
+    ['nvidia', '엔비디아 AI그린', 'AI/테크', '#76B900', { bg: '#111312', isDark: true, cardBg: '#1A1D1B', boxBg: '#171A18', boxBorder: '#3B5907', labelBg: '#2A4005', labelText: '#C9F279' }],
+    ['netlify', '네틀리파이 틸', '개발/클라우드', '#00AD9F', { bg: '#12181A', isDark: true, cardBg: '#192226', boxBg: '#171E21', boxBorder: '#16524D', labelBg: '#0E3B37', labelText: '#8EF7EE' }],
+    ['adot', '에이닷 인디고', 'AI/스마트', '#4C6EF5', { bg: '#F5F7FF', text: '#1A1A1A' }],
+    ['apple-hig', '애플 HIG 블루', '시스템/클린', '#007AFF', { bg: '#F5F7FA', text: '#1D1D1F', titleColor: '#1D1D1F', boxBg: '#F5F9FF', boxBorder: '#CCE4FF', labelBg: '#E5F1FF', labelText: '#004999' }],
+    ['spotify', '스포티파이 다크그린', '미디어/다크', '#1ED760', { bg: '#121212', isDark: true, cardBg: '#1C1C1C', boxBg: '#181A18', boxBorder: '#158F42', labelBg: '#0C4F28', labelText: '#CDF9DE' }],
+    ['duolingo', '듀오링고 그린', '학습/친근', '#58CC02', { bg: '#F6FCF2', titleColor: '#2B6100', uiAccent: '#46A302', boxBg: '#F2FCE9', boxBorder: '#C2EFA4', labelBg: '#E5F8D5', labelText: '#336107' }],
+    ['openai', '오픈AI 다크모노', 'AI/하이테크', '#10A37F', { bg: '#0D0D0D', isDark: true, cardBg: '#171717', boxBg: '#141414', boxBorder: '#2E2E2E', labelBg: '#11382E', labelText: '#9FF2DC' }]
+  ];
+  BRAND_PALETTE_SPECS.forEach(function (spec) { makeBrandPalette(spec[0], spec[1], spec[2], spec[3], spec[4]); });
+
+  var LOOKBOOK_STYLES = [
+    { id: 'lb-nintendo', cat: 'vivid', name: '#1 닌텐도 레드', desc: '선명한 레드 · 라운드 팝', theme: 'nintendo', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-toss', cat: 'modern', name: '#2 토스 클린 블루', desc: '소프트 입체 카드 · 라운드', theme: 'toss-blue', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-samsung-pay', cat: 'public', name: '#3 삼성페이 로얄블루', desc: '공식 핀테크 · 로얄 블루', theme: 'samsung-pay', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-ant-design', cat: 'modern', name: '#4 앤트 디자인 블루', desc: '구조적 엔터프라이즈 표준', theme: 'ant-design', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-kakao-bank', cat: 'vivid', name: '#5 카카오뱅크 옐로우', desc: '친근한 옐로우 · 높은 주목도', theme: 'kakao-bank', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-naver-pay', cat: 'modern', name: '#6 네이버페이 그린', desc: '경쾌한 그린 · 직관 디자인', theme: 'naver-pay', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-hyundai', cat: 'editorial', name: '#7 현대카드 모노 엣지', desc: '직각 샤프 · 레드 포인트', theme: 'hyundai-black', surfaceStyle: 'editorial', font: 'sans' },
+    { id: 'lb-kakao', cat: 'vivid', name: '#8 카카오 블랙&옐로우', desc: '고대비 시선집중 · 볼드', theme: 'kakao-yellow', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-naver', cat: 'modern', name: '#9 네이버 프레시 그린', desc: '산뜻한 그린 · 명쾌한 톤', theme: 'naver-green', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-atlassian', cat: 'public', name: '#10 아틀라시안 협업', desc: '블루 업무 워크스페이스', theme: 'atlassian', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-olive-young', cat: 'vivid', name: '#11 올리브영 라임팝', desc: '상쾌한 라임 · 생동감', theme: 'olive-young', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-chzzk', cat: 'dark', name: '#12 치지직 네온그린', desc: '다크 스튜디오 · 에메랄드 빛', theme: 'chzzk', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-cloudflare', cat: 'modern', name: '#13 클라우드플레어', desc: '듀오톤 오렌지 · 인프라', theme: 'cloudflare', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-baemin', cat: 'vivid', name: '#14 배민 2.0 민트 팝', desc: '청량한 민트 · 산뜻함', theme: 'baemin-mint', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-google-material', cat: 'modern', name: '#15 구글 머티리얼3', desc: '바이올렛 카드 · 라운드', theme: 'google-material', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-seoul-my-soul', cat: 'public', name: '#16 서울마이소울 팝', desc: '활기찬 멀티컬러 팝', theme: 'seoul-pop', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-netflix', cat: 'dark', name: '#17 넷플릭스 시네마', desc: '블랙 캔버스 · 레드 포인트', theme: 'netflix', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-daangn', cat: 'vivid', name: '#18 당근마켓 웜오렌지', desc: '친근한 오렌지 · 따뜻함', theme: 'daangn', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-hana-bank', cat: 'public', name: '#19 하나은행 틸클래식', desc: '안정감 있는 청록 · 클래식', theme: 'hana-bank', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-kurly', cat: 'vivid', name: '#20 컬리 로얄 퍼플', desc: '우아한 보라 · 세련미', theme: 'kurly-purple', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-zigzag', cat: 'vivid', name: '#21 지그재그 마젠타', desc: '선명한 핑크 · 발랄함', theme: 'zigzag', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-musinsa', cat: 'editorial', name: '#22 무신사 모노', desc: '강렬한 블랙 · 에디토리얼', theme: 'musinsa', surfaceStyle: 'editorial', font: 'sans' },
+    { id: 'lb-stibee', cat: 'vivid', name: '#23 스티비 코랄', desc: '코랄 레드 · 뉴스레터형', theme: 'stibee', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-grafana', cat: 'dark', name: '#24 그라파나 옵스', desc: '다크 대시보드 · 오렌지 글로우', theme: 'grafana', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-airtable', cat: 'modern', name: '#25 에어테이블 골드', desc: '명쾌한 옐로우 · 협업 보드', theme: 'airtable', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-tiffany', cat: 'editorial', name: '#26 티파니 민트클래식', desc: '민트 클래식 · 세리프 품격', theme: 'tiffany', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-cu', cat: 'vivid', name: '#27 CU 퍼플밴드', desc: '경쾌한 퍼플 · 라운드', theme: 'cu-purple', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-yogiyo', cat: 'vivid', name: '#28 요기요 핫핑크', desc: '시선집중 핑크 · 에너지', theme: 'yogiyo', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-kia', cat: 'editorial', name: '#29 기아 미드나잇', desc: '딥블랙 모던 · 직각 미니멀', theme: 'kia-midnight', surfaceStyle: 'editorial', font: 'sans' },
+    { id: 'lb-lg', cat: 'modern', name: '#30 LG 액티브레드', desc: '깔끔한 레드 포인트', theme: 'lg-red', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-aesop', cat: 'editorial', name: '#31 이솝 어스 베이지', desc: '어스 베이지 · 감성 명조', theme: 'aesop-earth', surfaceStyle: 'editorial', font: 'serif' },
+    { id: 'lb-kakao-pay', cat: 'vivid', name: '#32 카카오페이', desc: '옐로우 포인트 · 간편 감성', theme: 'kakao-pay', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-perplexity', cat: 'modern', name: '#33 퍼플렉시티 틸', desc: '따뜻한 페이퍼 · 청록 지성미', theme: 'perplexity', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-canva', cat: 'vivid', name: '#34 캔바 바이올렛', desc: '크리에이티브 퍼플', theme: 'canva-violet', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-bilibili', cat: 'vivid', name: '#35 빌리빌리 핑크', desc: '부드러운 로즈 · 커뮤니티', theme: 'bilibili-pink', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-gentle-monster', cat: 'editorial', name: '#36 젠틀몬스터', desc: '아방가르드 · 직각 모노', theme: 'gentle-monster', surfaceStyle: 'editorial', font: 'sans' },
+    { id: 'lb-kt', cat: 'modern', name: '#37 KT 레드엣지', desc: '명쾌한 레드&블랙', theme: 'kt-red', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-class101', cat: 'vivid', name: '#38 클래스101 오렌지', desc: '활기찬 오렌지 · 학습', theme: 'class101', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-kb', cat: 'public', name: '#39 KB 스타골드', desc: '신뢰의 골드 · 공식', theme: 'kb-yellow', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-ms-excel', cat: 'public', name: '#40 MS 엑셀 그린', desc: '그린 포레스트 · 실무형', theme: 'ms-excel', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-deliveroo', cat: 'vivid', name: '#41 딜리버루 시안', desc: '청량한 민트 · 산뜻함', theme: 'deliveroo', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-hyundai-motor', cat: 'public', name: '#42 현대차 딥네이비', desc: '샌드 베이지 · 격조 높은 톤', theme: 'hyundai-motor', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-sk-telecom', cat: 'modern', name: '#43 SKT 인디고', desc: '테크 인디고 · 컨퍼런스', theme: 'sk-telecom', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-instagram', cat: 'vivid', name: '#44 인스타그램 로즈', desc: '비비드 로즈 · 감성', theme: 'instagram', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-amorepacific', cat: 'editorial', name: '#45 아모레퍼시픽', desc: '절제된 화이트 · 세리프 품격', theme: 'amorepacific', surfaceStyle: 'editorial', font: 'serif' },
+    { id: 'lb-sungsimdang', cat: 'editorial', name: '#46 성심당 헤리티지', desc: '크림 한지 · 클래식 레드', theme: 'sungsimdang', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-anthropic', cat: 'editorial', name: '#47 클로드 웜 세리프', desc: '앤트로픽 크림 · 명조체 품격', theme: 'anthropic-cream', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-kakao-t', cat: 'modern', name: '#48 카카오T 이동안내', desc: '명확한 옐로우 포인트', theme: 'kakao-t', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-starbucks', cat: 'editorial', name: '#49 스타벅스 리저브', desc: '딥그린 라운지 · 세리프', theme: 'starbucks', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-disney-plus', cat: 'dark', name: '#50 디즈니+ 시안글로우', desc: '미드나잇 블루 · 시안 네온', theme: 'disney-plus', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-shinhan-sol', cat: 'public', name: '#51 신한 쏠 블루', desc: '깔끔한 금융·공공 신뢰감', theme: 'shinhan-sol', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-obsidian', cat: 'dark', name: '#52 옵시디언 바이올렛', desc: '다크 지식포럼 · 퍼플', theme: 'obsidian', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-yanolja', cat: 'vivid', name: '#53 야놀자 마젠타', desc: '경쾌한 핑크 · 트래블', theme: 'yanolja', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-29cm', cat: 'editorial', name: '#54 29CM 매거진 모노', desc: '볼드 흑백 · 에디토리얼 직각', theme: 'minimal', surfaceStyle: 'editorial', font: 'sans' },
+    { id: 'lb-yeogi-eottae', cat: 'vivid', name: '#55 여기어때 레드', desc: '선명한 코랄 · 산뜻함', theme: 'yeogi-eottae', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-zigbang', cat: 'vivid', name: '#56 직방 브라이트오렌지', desc: '밝은 오렌지 포인트', theme: 'zigbang', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-nexon', cat: 'dark', name: '#57 넥슨 다크골드', desc: '다크 스틸 · 옐로우 엣지', theme: 'nexon', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-nvidia', cat: 'dark', name: '#58 엔비디아 AI그린', desc: '다크 AI 컨퍼런스 · 네온', theme: 'nvidia', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-netlify', cat: 'dark', name: '#59 네틀리파이 틸', desc: '개발자 포럼 · 다크 틸', theme: 'netlify', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-adot', cat: 'modern', name: '#60 에이닷 인디고', desc: 'AI 비서 · 부드러운 라운드', theme: 'adot', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-apple-hig', cat: 'modern', name: '#61 애플 HIG 클린', desc: '정제된 여백 · 시스템 블루', theme: 'apple-hig', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-spotify', cat: 'dark', name: '#62 스포티파이 다크', desc: '블랙&그린 · 뮤직 스튜디오', theme: 'spotify', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-duolingo', cat: 'vivid', name: '#63 듀오링고 그린', desc: '생기 있는 그린 · 학습 의욕', theme: 'duolingo', surfaceStyle: 'elevated', font: 'sans' },
+    { id: 'lb-openai', cat: 'dark', name: '#64 오픈AI 모노다크', desc: '딥차콜 · 미니멀 AI 포럼', theme: 'openai', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-krds', cat: 'public', name: '#65 KRDS 공공 표준', desc: '정부 청색 · 단정한 신뢰감', theme: 'krds-public', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-ebs', cat: 'public', name: '#66 EBS 아카데미', desc: '교육/특강 · 아카데미 네이비', theme: 'ebs-navy', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-notion', cat: 'modern', name: '#67 노션 페이퍼', desc: '따뜻한 종이 · 미니멀 문서', theme: 'notion-paper', surfaceStyle: 'classic', font: 'sans' },
+    { id: 'lb-sulwhasoo', cat: 'editorial', name: '#68 설화수 한지 골드', desc: '전통 고전미 · 한지 골드', theme: 'sulwhasoo-gold', surfaceStyle: 'classic', font: 'serif' },
+    { id: 'lb-toss-dark', cat: 'dark', name: '#69 토스 다크 네온', desc: 'OLED 다크 · 블루 글로우', theme: 'toss-dark', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-linear-dark', cat: 'dark', name: '#70 리니어 다크 인디고', desc: '정밀 IT 포럼 · 다크 글래스', theme: 'linear-dark', surfaceStyle: 'glass-glow', font: 'sans' },
+    { id: 'lb-royal', cat: 'public', name: '#71 공식 연수 블루', desc: '클래식 균형 · 로얄 블루', theme: 'royal-blue', surfaceStyle: 'classic', font: 'sans' }
   ];
 
   var memoryFallbackState = null;
@@ -3629,7 +4021,7 @@
   }
 
   function loadPrefs() {
-    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
+    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', lookbookId: '', focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
     try {
       var raw = localStorage.getItem(PREF_KEY);
       if (!raw) return dft;
@@ -3645,6 +4037,7 @@
         morningTime: /^\d{2}:\d{2}$/.test(String(p.morningTime || '')) ? p.morningTime : '09:00',
         defaultRemind: typeof p.defaultRemind === 'number' && !isNaN(p.defaultRemind) ? p.defaultRemind : 10,
         accent: p.accent || 'indigo',
+        lookbookId: typeof p.lookbookId === 'string' ? p.lookbookId : '',
         focusRule: validRules[p.focusRule] ? p.focusRule : 'auto',
         hideNowFocus: Boolean(p.hideNowFocus),
         oneThingCollapsed: Boolean(p.oneThingCollapsed)
@@ -3655,14 +4048,49 @@
   var prefs = loadPrefs();
 
   function applyPrefs() {
-    document.documentElement.setAttribute('data-theme', prefs.theme === 'dark' ? 'dark' : 'light');
-    document.documentElement.style.setProperty('--font-scale', String(prefs.scale || 1));
-    var ac = ACCENT_THEMES.find(function (a) { return a.id === prefs.accent; }) || ACCENT_THEMES[0];
-    document.documentElement.style.setProperty('--primary', ac.primary);
-    document.documentElement.style.setProperty('--primary-dark', ac.dark);
-    document.documentElement.style.setProperty('--primary-hover', ac.hover);
-    document.documentElement.style.setProperty('--primary-soft', ac.soft);
-    document.documentElement.style.setProperty('--hero-grad', ac.grad);
+    var root = document.documentElement;
+    var lbStyle = prefs.lookbookId ? LOOKBOOK_STYLES.find(function (s) { return s.id === prefs.lookbookId; }) : null;
+    var lbPal = lbStyle ? THEME_PALETTES[lbStyle.theme] : null;
+    var customVars = ['--bg', '--bg-grad', '--surface', '--surface-2', '--surface-hover', '--text', '--text-muted', '--border', '--border-strong', '--shadow-btn-primary'];
+    if (lbStyle && lbPal) {
+      root.setAttribute('data-theme', lbPal.isDark ? 'dark' : 'light');
+      root.setAttribute('data-lookbook-active', '1');
+      root.setAttribute('data-lookbook-surface', lbStyle.surfaceStyle || 'elevated');
+      root.setAttribute('data-lookbook-font', lbStyle.font || 'sans');
+      var pColor = lbPal.accent || '#4f46e5';
+      var pDark = lbPal.isDark ? mixHex(pColor, '#FFFFFF', 0.16) : mixHex(pColor, '#000000', 0.25);
+      var pHover = lbPal.isDark ? mixHex(pColor, '#FFFFFF', 0.08) : mixHex(pColor, '#000000', 0.12);
+      var gradStart = lbPal.isDark ? mixHex(lbPal.bg, pColor, 0.28) : mixHex(pColor, '#0F172A', 0.42);
+      var gradEnd = lbPal.isDark ? mixHex(pColor, '#000000', 0.22) : mixHex(pColor, '#FFFFFF', 0.18);
+      root.style.setProperty('--primary', pColor);
+      root.style.setProperty('--primary-dark', pDark);
+      root.style.setProperty('--primary-hover', pHover);
+      root.style.setProperty('--primary-soft', hexToRgba(pColor, lbPal.isDark ? 0.22 : 0.12));
+      root.style.setProperty('--hero-grad', 'linear-gradient(135deg, ' + gradStart + ' 0%, ' + pColor + ' 56%, ' + gradEnd + ' 100%)');
+      root.style.setProperty('--bg', lbPal.bg);
+      root.style.setProperty('--bg-grad', 'radial-gradient(circle at 10% 0%, ' + hexToRgba(pColor, lbPal.isDark ? 0.16 : 0.10) + ' 0%, transparent 48%), ' + lbPal.bg);
+      root.style.setProperty('--surface', lbPal.cardBg || lbPal.bg);
+      root.style.setProperty('--surface-2', lbPal.boxBg || lbPal.bg);
+      root.style.setProperty('--surface-hover', mixHex(lbPal.cardBg || lbPal.bg, pColor, 0.07));
+      root.style.setProperty('--text', lbPal.text);
+      root.style.setProperty('--text-muted', lbPal.subtitleColor || lbPal.text);
+      root.style.setProperty('--border', lbPal.boxBorder || (lbPal.isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.10)'));
+      root.style.setProperty('--border-strong', lbPal.isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.18)');
+      root.style.setProperty('--shadow-btn-primary', '0 4px 14px -2px ' + hexToRgba(pColor, 0.38));
+    } else {
+      root.removeAttribute('data-lookbook-active');
+      root.removeAttribute('data-lookbook-surface');
+      root.removeAttribute('data-lookbook-font');
+      customVars.forEach(function (v) { root.style.removeProperty(v); });
+      root.setAttribute('data-theme', prefs.theme === 'dark' ? 'dark' : 'light');
+      var ac = ACCENT_THEMES.find(function (a) { return a.id === prefs.accent; }) || ACCENT_THEMES[0];
+      root.style.setProperty('--primary', ac.primary);
+      root.style.setProperty('--primary-dark', ac.dark);
+      root.style.setProperty('--primary-hover', ac.hover);
+      root.style.setProperty('--primary-soft', ac.soft);
+      root.style.setProperty('--hero-grad', ac.grad);
+    }
+    root.style.setProperty('--font-scale', String(prefs.scale || 1));
     var ntBtn = document.getElementById('notifToggleBtn');
     var ntLbl = document.getElementById('notifLabel');
     if (ntBtn) ntBtn.classList.toggle('active', Boolean(prefs.notif));
@@ -7456,25 +7884,112 @@
 
   document.getElementById('fontDownBtn').addEventListener('click', function () { prefs.scale = Math.max(0.85, Number(((prefs.scale || 1) - 0.1).toFixed(2))); applyPrefs(); savePrefs(); });
   document.getElementById('fontUpBtn').addEventListener('click', function () { prefs.scale = Math.min(1.4, Number(((prefs.scale || 1) + 0.1).toFixed(2))); applyPrefs(); savePrefs(); });
-  document.getElementById('themeBtn').addEventListener('click', function () { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; applyPrefs(); savePrefs(); });
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    if (prefs.lookbookId) {
+      prefs.lookbookId = '';
+      prefs.theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    } else {
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+    }
+    applyPrefs(); savePrefs();
+  });
   document.getElementById('printBtn').addEventListener('click', function () { document.getElementById('moreMenu').classList.remove('open'); window.print(); });
   document.getElementById('notifToggleBtn').addEventListener('click', function () {
     document.getElementById('moreMenu').classList.remove('open');
     openNotifModal();
   });
 
-  document.getElementById('accentOpenBtn').addEventListener('click', function () {
-    document.getElementById('moreMenu').classList.remove('open');
+  var activeLookbookCat = 'all';
+  var activeLookbookQuery = '';
+  function renderLookbookModalContent() {
+    var q = (activeLookbookQuery || '').trim().toLowerCase();
+    var filtered = LOOKBOOK_STYLES.filter(function (s) {
+      if (activeLookbookCat !== 'all' && s.cat !== activeLookbookCat) return false;
+      if (!q) return true;
+      var pal = THEME_PALETTES[s.theme] || {};
+      var hay = (s.name + ' ' + s.desc + ' ' + s.id + ' ' + (pal.name || '') + ' ' + (pal.tag || '')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    var badgeEl = document.getElementById('lookbookCountBadge');
+    if (badgeEl) {
+      badgeEl.textContent = (activeLookbookCat === 'all' && !q) ? (LOOKBOOK_STYLES.length + '종') : (filtered.length + ' / ' + LOOKBOOK_STYLES.length + '종');
+    }
+    var lbGrid = document.getElementById('lookbookStyleGrid');
+    if (lbGrid) {
+      if (!filtered.length) {
+        lbGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:1.5rem;color:var(--text-muted);font-size:0.8rem;">검색 조건에 맞는 브랜드 스타일이 없습니다.</div>';
+      } else {
+        lbGrid.innerHTML = filtered.map(function (s) {
+          var pal = THEME_PALETTES[s.theme] || THEME_PALETTES['royal-blue'];
+          var isSel = prefs.lookbookId === s.id;
+          return '<button type="button" class="lookbook-card-btn' + (isSel ? ' active' : '') + '" data-lookbook-id="' + s.id + '">' +
+            '<div class="lookbook-swatch-bar" style="background:' + pal.bg + ';">' +
+              '<span class="lookbook-swatch-dot" style="background:' + pal.accent + ';"></span>' +
+              '<span class="lookbook-swatch-dot" style="background:' + (pal.cardBg || '#fff') + ';border:1px solid rgba(128,128,128,0.3);"></span>' +
+              '<span class="lookbook-swatch-pill" style="background:' + pal.badgeBg + ';color:' + pal.badgeText + ';">' + (pal.isDark ? 'DARK' : 'STYLE') + '</span>' +
+            '</div>' +
+            '<div class="lookbook-card-name">' + esc(s.name) + '</div>' +
+            '<div class="lookbook-card-desc">' + esc(s.desc) + '</div>' +
+          '</button>';
+        }).join('');
+      }
+    }
     document.getElementById('accentPaletteGrid').innerHTML = ACCENT_THEMES.map(function (a) {
-      return '<button type="button" class="icon-btn' + (prefs.accent === a.id ? ' active' : '') + '" data-set-accent="' + a.id + '" style="height:2.5rem;justify-content:flex-start;">' +
-        '<span style="width:1rem;height:1rem;border-radius:999px;background:' + a.primary + ';display:inline-block;"></span>' + esc(a.name) + '</button>';
+      var isSel = !prefs.lookbookId && prefs.accent === a.id;
+      return '<button type="button" class="icon-btn' + (isSel ? ' active' : '') + '" data-set-accent="' + a.id + '" style="height:2.35rem;justify-content:flex-start;">' +
+        '<span style="width:0.95rem;height:0.95rem;border-radius:999px;background:' + a.primary + ';display:inline-block;"></span>' + esc(a.name) + '</button>';
     }).join('');
+  }
+  function openLookbookModal() {
+    document.getElementById('moreMenu').classList.remove('open');
+    renderLookbookModalContent();
     document.getElementById('accentModal').classList.add('open');
+  }
+  document.getElementById('accentOpenBtn').addEventListener('click', openLookbookModal);
+  var topbarLbBtn = document.getElementById('topbarLookbookBtn');
+  if (topbarLbBtn) topbarLbBtn.addEventListener('click', openLookbookModal);
+
+  document.getElementById('lookbookSearchInput').addEventListener('input', function (e) {
+    activeLookbookQuery = e.target.value || '';
+    renderLookbookModalContent();
+  });
+  document.getElementById('lookbookFilterBar').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    activeLookbookCat = btn.getAttribute('data-cat') || 'all';
+    document.querySelectorAll('#lookbookFilterBar .lookbook-filter-btn').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    renderLookbookModalContent();
+  });
+  document.getElementById('lookbookStyleGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-lookbook-id]');
+    if (!btn) return;
+    var lid = btn.getAttribute('data-lookbook-id');
+    var st = LOOKBOOK_STYLES.find(function (s) { return s.id === lid; });
+    if (!st) return;
+    prefs.lookbookId = lid;
+    var pal = THEME_PALETTES[st.theme];
+    if (pal) prefs.theme = pal.isDark ? 'dark' : 'light';
+    applyPrefs(); savePrefs();
+    renderLookbookModalContent();
+    showToast('🎨 ' + st.name + ' 스타일이 적용되었습니다!');
   });
   document.getElementById('accentPaletteGrid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-set-accent]'); if (!b) return;
-    prefs.accent = b.getAttribute('data-set-accent'); applyPrefs(); savePrefs();
-    document.getElementById('accentModal').classList.remove('open');
+    prefs.lookbookId = '';
+    prefs.accent = b.getAttribute('data-set-accent');
+    applyPrefs(); savePrefs();
+    renderLookbookModalContent();
+    showToast('기본 컬러 테마가 적용되었습니다.');
+  });
+  document.getElementById('resetLookbookBtn').addEventListener('click', function () {
+    prefs.lookbookId = '';
+    prefs.accent = 'indigo';
+    prefs.theme = 'light';
+    applyPrefs(); savePrefs();
+    renderLookbookModalContent();
+    showToast('기본 인디고 테마로 복구했습니다.');
   });
   document.getElementById('closeAccentBtn').addEventListener('click', function () { document.getElementById('accentModal').classList.remove('open'); });
 
