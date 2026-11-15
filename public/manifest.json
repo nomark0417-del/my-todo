@@ -1,0 +1,11 @@
+{
+  "name": "MY-TO DO",
+  "short_name": "MY-TO DO",
+  "description": "할 일 · 일정 · 알림 · 25분 집중 · 글쓰기 통합 생산성 웹앱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eaeff7",
+  "theme_color": "#4f46e5",
+  "lang": "ko",
+  "orientation": "any"
+}
