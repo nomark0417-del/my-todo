@@ -7,8 +7,41 @@ const CORS_HEADERS = {
 function jsonRes(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...CORS_HEADERS }
   });
+}
+
+async function makeSafeCacheKey(targetUrl) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(targetUrl));
+  const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return new Request(`https://gcal-cache.internal/${hex}`, { method: "GET" });
+}
+
+async function fetchWithSafeRedirects(initialUrl, maxHops = 2) {
+  let currentUrl = initialUrl;
+  for (let hop = 0; hop <= maxHops; hop++) {
+    const resp = await fetch(currentUrl, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        "Accept": "text/calendar, text/plain;q=0.9, */*;q=0.8",
+        "User-Agent": "Mozilla/5.0 (compatible; CalendarSync/1.0)"
+      },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (resp.status >= 300 && resp.status < 400) {
+      const loc = resp.headers.get("location");
+      if (!loc || hop === maxHops) throw new Error("허용되지 않는 리다이렉트 응답입니다.");
+      const nextParsed = new URL(loc, currentUrl);
+      if (nextParsed.protocol !== "https:" || isBlockedHostname(nextParsed.hostname)) {
+        throw new Error("허용되지 않는 리다이렉트 대상입니다.");
+      }
+      currentUrl = nextParsed.toString();
+      continue;
+    }
+    return resp;
+  }
+  throw new Error("리다이렉트 횟수를 초과했습니다.");
 }
 
 function isBlockedHostname(hostname) {
@@ -55,7 +88,7 @@ export async function onRequestPost(context) {
 
   const targetUrl = parsed.toString();
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const cacheKey = cache ? new Request(targetUrl, { method: "GET" }) : null;
+  const cacheKey = cache ? await makeSafeCacheKey(targetUrl) : null;
 
   try {
     if (cache && cacheKey) {
@@ -68,14 +101,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    const resp = await fetch(targetUrl, {
-      method: "GET",
-      headers: {
-        "Accept": "text/calendar, text/plain;q=0.9, */*;q=0.8",
-        "User-Agent": "Mozilla/5.0 (compatible; CalendarSync/1.0)"
-      },
-      signal: AbortSignal.timeout(12000)
-    });
+    const resp = await fetchWithSafeRedirects(targetUrl, 2);
 
     if (!resp.ok) {
       if (resp.status === 429) {

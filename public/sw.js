@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sinabro-todo-v5.0.0';
-const PRECACHE_URLS = ['/', '/index.html', '/manifest.json', '/poster.html'];
+const CACHE_NAME = 'sinabro-todo-v5.1.0';
+const PRECACHE_URLS = ['/', '/index.html', '/styles.css', '/manifest.json', '/poster.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
