@@ -17,9 +17,106 @@ function randomSecret() {
   return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function kstDateOffset(days = 0) {
+  const now = new Date(Date.now() + 9 * 3600 * 1000 + days * 86400000);
+  return {
+    iso: now.toISOString().slice(0, 10),
+    year: now.getUTCFullYear(),
+    month: now.getUTCMonth() + 1,
+    day: now.getUTCDate(),
+    dow: now.getUTCDay()
+  };
+}
+
 function todayKstIso() {
-  const now = new Date(Date.now() + 9 * 3600 * 1000);
-  return now.toISOString().slice(0, 10);
+  return kstDateOffset(0).iso;
+}
+
+function parseTelegramTaskInput(rawText) {
+  let text = String(rawText || "").trim();
+  let forceEvent = false;
+  if (/^\/event\s+/i.test(text)) {
+    forceEvent = true;
+    text = text.replace(/^\/event\s+/i, "").trim();
+  } else if (/^\/add\s+/i.test(text)) {
+    text = text.replace(/^\/add\s+/i, "").trim();
+  }
+
+  const todayInfo = kstDateOffset(0);
+  let targetDate = todayInfo.iso;
+  let isToday = true;
+  let dueTime = "";
+
+  // 1. Explicit YYYY-MM-DD, MM/DD, M월 D일
+  let m;
+  if ((m = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) {
+    targetDate = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    isToday = targetDate === todayInfo.iso;
+    text = text.replace(m[0], " ");
+  } else if ((m = text.match(/(?:^|\s)(\d{1,2})월\s*(\d{1,2})일(?:\s|$)/))) {
+    const mo = parseInt(m[1], 10);
+    const da = parseInt(m[2], 10);
+    let yr = todayInfo.year;
+    const cand = `${yr}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+    if (cand < todayInfo.iso) yr += 1;
+    targetDate = `${yr}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+    isToday = targetDate === todayInfo.iso;
+    text = text.replace(m[0], " ");
+  } else if ((m = text.match(/(?:^|\s)(\d{1,2})[\/.](\d{1,2})(?:\s|$)/))) {
+    const mo = parseInt(m[1], 10);
+    const da = parseInt(m[2], 10);
+    if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+      let yr = todayInfo.year;
+      const cand = `${yr}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+      if (cand < todayInfo.iso) yr += 1;
+      targetDate = `${yr}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+      isToday = targetDate === todayInfo.iso;
+      text = text.replace(m[0], " ");
+    }
+  } else if ((m = text.match(/(?:^|\s)(오늘|내일|모레|글피)(?:\s|$)/))) {
+    const offsetMap = { "오늘": 0, "내일": 1, "모레": 2, "글피": 3 };
+    const off = offsetMap[m[1]] || 0;
+    targetDate = kstDateOffset(off).iso;
+    isToday = off === 0;
+    text = text.replace(m[0], " ");
+  } else if ((m = text.match(/(?:^|\s)(?:(이번\s*주|다음\s*주)\s*)?(일|월|화|수|목|금|토)요일(?:\s|$)/))) {
+    const dowMap = { "일": 0, "월": 1, "화": 2, "수": 3, "목": 4, "금": 5, "토": 6 };
+    const targetDow = dowMap[m[2]];
+    let diff = (targetDow - todayInfo.dow + 7) % 7;
+    if (m[1] && m[1].replace(/\s+/g, "") === "다음주") {
+      diff = (targetDow - todayInfo.dow + 7) % 7;
+      if (diff === 0) diff = 7;
+      else if (todayInfo.dow <= targetDow) diff += 7;
+    } else if (diff === 0) {
+      diff = 7;
+    }
+    targetDate = kstDateOffset(diff).iso;
+    isToday = diff === 0;
+    text = text.replace(m[0], " ");
+  }
+
+  // 2. Time parsing (14:30, 오후 3시 20분, 오전 9시, 15시)
+  if ((m = text.match(/(?:^|\s)(\d{1,2}):(\d{2})(?:\s|$)/))) {
+    const hh = parseInt(m[1], 10);
+    const mm = parseInt(m[2], 10);
+    if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+      dueTime = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      text = text.replace(m[0], " ");
+    }
+  } else if ((m = text.match(/(?:^|\s)(오전|오후)?\s*(\d{1,2})시(?:\s*(\d{1,2})분)?(?:\s|$)/))) {
+    let hh = parseInt(m[2], 10);
+    const mm = m[3] ? parseInt(m[3], 10) : 0;
+    if (m[1] === "오후" && hh < 12) hh += 12;
+    if (m[1] === "오전" && hh === 12) hh = 0;
+    if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+      dueTime = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      text = text.replace(m[0], " ");
+    }
+  }
+
+  const title = text.replace(/\s+/g, " ").trim().slice(0, 120) || String(rawText || "").trim().slice(0, 120);
+  const kind = (forceEvent || Boolean(dueTime)) ? "event" : "todo";
+  return { title, kind, targetDate, isToday, dueTime };
 }
 
 async function ensureTelegramSchema(db) {
@@ -69,7 +166,7 @@ async function handleWebhook(context, secret) {
     await sendTelegramMessage(
       row.bot_token,
       row.chat_id,
-      "📌 MY-TO DO 텔레그램 연동 사용법\n\n• 아무 메시지나 보내면 '오늘 할 일'에 바로 추가됩니다.\n• /add 할 일 내용 : 오늘 할 일 추가\n• /today : 오늘 할 일·일정 목록 확인"
+      "📌 MY-TO DO 텔레그램 연동 사용법\n\n• 그냥 보내기: 오늘 할 일 추가\n• 날짜 지정: 내일, 모레, 글피, 금요일, 다음주 월요일, 11월 25일, 11/25\n• 시간 지정: 오후 3시, 14:30 (시간이 있으면 '일정'으로 등록)\n• 예시: '내일 오후 3시 치과 예약', '금요일 보고서 제출', '/event 모레 팀 회식'\n• /today : 오늘 할 일·일정 목록 확인"
     ).catch(() => {});
     return jsonRes({ ok: true });
   }
@@ -99,25 +196,25 @@ async function handleWebhook(context, secret) {
     return jsonRes({ ok: true });
   }
 
-  const title = rawText.replace(/^\/add\s+/i, "").trim().slice(0, 120);
-  if (!title) return jsonRes({ ok: true });
+  const parsedInput = parseTelegramTaskInput(rawText);
+  if (!parsedInput.title) return jsonRes({ ok: true });
 
   const now = Date.now();
   const defaultListId = (state.lists && state.lists[0] && state.lists[0].id) || "list_default";
   state.tasks = Array.isArray(state.tasks) ? state.tasks : [];
   state.tasks.unshift({
     id: `tg_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-    kind: "todo",
-    title,
+    kind: parsedInput.kind,
+    title: parsedInput.title,
     listId: defaultListId,
-    myDay: true,
+    myDay: parsedInput.isToday,
     starred: false,
     ddayPin: false,
-    sticker: "💬",
+    sticker: parsedInput.kind === "event" ? "📅" : "💬",
     done: false,
-    startDate: "",
-    dueDate: today,
-    dueTime: "",
+    startDate: parsedInput.kind === "event" ? parsedInput.targetDate : "",
+    dueDate: parsedInput.targetDate,
+    dueTime: parsedInput.dueTime,
     endTime: "",
     repeat: "none",
     note: "텔레그램 봇에서 추가됨",
@@ -133,7 +230,9 @@ async function handleWebhook(context, secret) {
     "INSERT INTO todo_sync (pin, state_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(pin) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at"
   ).bind(row.sync_pin, JSON.stringify(state), now).run();
 
-  await sendTelegramMessage(row.bot_token, row.chat_id, `✅ 오늘 할 일에 추가했습니다:\n"${title}"`).catch(() => {});
+  const kindLabel = parsedInput.kind === "event" ? "📅 일정" : "☑️ 할 일";
+  const whenLabel = parsedInput.dueTime ? `${parsedInput.targetDate} ${parsedInput.dueTime}` : parsedInput.targetDate;
+  await sendTelegramMessage(row.bot_token, row.chat_id, `✅ ${kindLabel} 등록 (${whenLabel}):\n"${parsedInput.title}"`).catch(() => {});
   return jsonRes({ ok: true });
 }
 
