@@ -3434,6 +3434,36 @@
     } else if (activeFilter.type === 'folder') {
       pending = idx.folderPending[activeFilter.id] || 0;
       done = idx.folderDone[activeFilter.id] || 0;
+    } else if (activeFilter.type === 'smart' && activeFilter.id === 'myday') {
+      state.tasks.forEach(function (t) {
+        if (t.kind === 'note' || !t.myDay) return;
+        if (t.done) done++;
+        else pending++;
+      });
+    } else if (activeFilter.type === 'smart' && activeFilter.id === 'events') {
+      var rangeStart = '', rangeEnd = '';
+      if (viewMode === 'week') {
+        var mon = getMondayOfWeek(weekAnchorDate);
+        var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        rangeStart = dateToStr(mon);
+        rangeEnd = dateToStr(sun);
+      } else if (viewMode === 'calendar') {
+        var cYear = calDate.getFullYear(), cMonth = calDate.getMonth();
+        var lastD = new Date(cYear, cMonth + 1, 0).getDate();
+        var ymStr = cYear + '-' + String(cMonth + 1).padStart(2, '0');
+        rangeStart = ymStr + '-01';
+        rangeEnd = ymStr + '-' + String(lastD).padStart(2, '0');
+      }
+      state.tasks.forEach(function (t) {
+        if (t.kind !== 'event') return;
+        if (rangeStart && rangeEnd) {
+          var sD = t.startDate || t.dueDate || '';
+          var eD = t.dueDate || t.startDate || '';
+          if (!sD || !eD || eD < rangeStart || sD > rangeEnd) return;
+        }
+        if (t.done) done++;
+        else pending++;
+      });
     } else {
       pending = idx.smart.all;
       done = idx.smart.done;
