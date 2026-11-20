@@ -7056,7 +7056,10 @@
           return;
         }
         var d = resp.data;
-        var nextCfg = { url: syncUrl, token: d.token, username: d.username, displayName: d.displayName || d.username };
+        var uObj = d.user || {};
+        var uname = d.username || uObj.username || username;
+        var dname = d.displayName || uObj.displayName || uname;
+        var nextCfg = { url: syncUrl, token: d.token, username: uname, displayName: dname };
         saveSyncCfg(nextCfg);
         syncAuthUi();
         document.getElementById('authPassInput').value = '';
@@ -8184,11 +8187,12 @@
     prefs.tgChatId = (document.getElementById('tgChatIdInput').value || '').trim();
     savePrefs();
   }
-  function callTelegramApi(payload, okMsg) {
+  function callTelegramApi(payload, okMsg, extraHeaders) {
     updateTgStatus('요청 처리 중...', false);
+    var headers = Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {});
     return fetch('/api/telegram', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: headers,
       body: JSON.stringify(payload)
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
@@ -8229,11 +8233,12 @@
     saveTgInputsToPrefs();
     var cfg = getSyncCfg();
     var activePin = cfg.pin || (cfg.token && cfg.username ? ('user:' + cfg.username) : '');
-    if (!activePin) {
+    if (!activePin && !cfg.token) {
       updateTgStatus('❌ 먼저 상단 [동기화 · 내 DB]에서 로그인하거나 동기화 PIN을 연결해 주세요.', true);
       return;
     }
-    callTelegramApi({ action: 'setup_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId, syncPin: activePin }, '양방향 웹훅이 연결되었습니다!').then(function (ok) {
+    var extraHeaders = cfg.token ? { 'Authorization': 'Bearer ' + cfg.token } : {};
+    callTelegramApi({ action: 'setup_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId, syncPin: activePin }, '양방향 웹훅이 연결되었습니다!', extraHeaders).then(function (ok) {
       if (ok) { prefs.tgWebhookConnected = true; savePrefs(); }
     });
   });

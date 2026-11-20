@@ -179,7 +179,17 @@ export async function onRequestPost(context) {
     if (action === "setup_webhook") {
       const db = context.env?.DB;
       if (!db) return jsonRes({ error: "D1 데이터베이스(DB)가 연결되어 있지 않습니다." }, 500);
-      const syncPin = String(body?.syncPin || "").trim();
+      let syncPin = String(body?.syncPin || "").trim();
+      const authHeader = context.request.headers.get("Authorization") || "";
+      if (!syncPin && authHeader.startsWith("Bearer ")) {
+        const token = authHeader.slice(7).trim();
+        if (token.length >= 16) {
+          const sess = await db.prepare("SELECT username, expires_at FROM todo_sessions WHERE token = ?").bind(token).first();
+          if (sess && Number(sess.expires_at) >= Date.now()) {
+            syncPin = "user:" + sess.username;
+          }
+        }
+      }
       if (!syncPin) return jsonRes({ error: "양방향 웹훅을 쓰려면 먼저 [동기화 · 내 DB]에서 로그인하거나 동기화 PIN을 연결해 주세요." }, 400);
 
       await ensureTelegramSchema(db);
