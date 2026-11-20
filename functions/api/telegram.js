@@ -225,6 +225,18 @@ export async function onRequestPost(context) {
       return jsonRes({ ok: true });
     }
 
+    if (action === "webhook_info") {
+      const infoResp = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`, { signal: AbortSignal.timeout(10000) });
+      const infoData = await infoResp.json().catch(() => ({}));
+      const db = context.env?.DB;
+      let dbRow = null;
+      if (db) {
+        await ensureTelegramSchema(db);
+        dbRow = await db.prepare("SELECT chat_id, sync_pin, updated_at FROM todo_telegram WHERE chat_id = ?").bind(chatId).first();
+      }
+      return jsonRes({ ok: true, webhook: infoData.result || null, dbRow: dbRow || null });
+    }
+
     return jsonRes({ error: "지원하지 않는 action입니다." }, 400);
   } catch (err) {
     return jsonRes({ error: err?.message || "텔레그램 연동 중 오류가 발생했습니다." }, 502);

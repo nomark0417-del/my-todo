@@ -933,8 +933,9 @@
         <button type="button" class="icon-btn" id="tgTestBtn" style="justify-content:center;">🔔 연결 테스트</button>
         <button type="button" class="icon-btn primary" id="tgSendSummaryBtn" style="justify-content:center;">📤 오늘 요약 지금 보내기</button>
       </div>
-      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:0.45rem;">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0.45rem;">
         <button type="button" class="icon-btn" id="tgSetupWebhookBtn" style="justify-content:center;">🔗 양방향 웹훅 연결</button>
+        <button type="button" class="icon-btn" id="tgCheckWebhookBtn" style="justify-content:center;">🔍 상태 확인</button>
         <button type="button" class="icon-btn" id="tgDisconnectWebhookBtn" style="justify-content:center;">연결 해제</button>
       </div>
     </div>
@@ -8247,6 +8248,27 @@
     callTelegramApi({ action: 'disconnect_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId }, '양방향 웹훅 연결을 해제했습니다.').then(function (ok) {
       if (ok) { prefs.tgWebhookConnected = false; savePrefs(); }
     });
+  });
+  document.getElementById('tgCheckWebhookBtn').addEventListener('click', function () {
+    saveTgInputsToPrefs();
+    updateTgStatus('웹훅 상태 확인 중...', false);
+    fetch('/api/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'webhook_info', botToken: prefs.tgBotToken, chatId: prefs.tgChatId })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          updateTgStatus('❌ ' + ((res && res.error) || '상태 조회 실패'), true);
+          return;
+        }
+        var w = res.webhook || {};
+        var msg = 'URL: ' + (w.url ? '등록됨' : '없음') + ' | 대기: ' + (w.pending_update_count || 0) + ' | DB: ' + (res.dbRow ? res.dbRow.sync_pin : '미등록');
+        if (w.last_error_message) msg += ' | 오류: ' + w.last_error_message;
+        updateTgStatus(msg, Boolean(w.last_error_message || !w.url || !res.dbRow));
+      })
+      .catch(function () { updateTgStatus('❌ 서버(/api/telegram) 연결 실패', true); });
   });
 
   try {
