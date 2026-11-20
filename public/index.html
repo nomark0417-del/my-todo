@@ -2164,6 +2164,11 @@
   }
   function applyPulledState(serverState, stamp) {
     if (!serverState) return;
+    try {
+      if (state && Array.isArray(state.tasks) && state.tasks.length > 0) {
+        localStorage.setItem('sinabro_todo_backup_v1', JSON.stringify(state));
+      }
+    } catch (e) {}
     state = normalizeState(serverState);
     lastCloudStamp = stamp || Date.now();
     var jsonStr = JSON.stringify(state);
@@ -2251,7 +2256,15 @@
           return;
         }
         if (res && res.state && (!lastCloudStamp || (res.updatedAt && res.updatedAt > lastCloudStamp))) {
-          applyPulledState(res.state, res.updatedAt);
+          var incCount = Array.isArray(res.state.tasks) ? res.state.tasks.length : 0;
+          if ((!lastCloudStamp && state.tasks.length > 0) || (incCount <= 1 && state.tasks.length > 1)) {
+            mergeIncomingState(res.state);
+            lastCloudStamp = res.updatedAt || Date.now();
+            pendingCloudPush = true;
+            sendCloudPush(null, false);
+          } else {
+            applyPulledState(res.state, res.updatedAt);
+          }
           if (!silent) showToast('내 DB에서 최신 데이터를 가져왔습니다.');
         } else if (!silent) {
           showToast(res && res.state ? '이미 최신 상태입니다.' : '서버에 저장된 데이터가 아직 없습니다.');
@@ -8319,6 +8332,10 @@
       return;
     }
     var extraHeaders = cfg.token ? { 'Authorization': 'Bearer ' + cfg.token } : {};
+    if (state.tasks && state.tasks.length > 0) {
+      pendingCloudPush = true;
+      sendCloudPush(null, false);
+    }
     callTelegramApi({ action: 'setup_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId, syncPin: activePin }, '양방향 웹훅이 연결되었습니다!', extraHeaders).then(function (ok) {
       if (ok) { prefs.tgWebhookConnected = true; savePrefs(); }
     });
