@@ -7,5 +7,14 @@
   "background_color": "#eaeff7",
   "theme_color": "#4f46e5",
   "lang": "ko",
-  "orientation": "any"
+  "orientation": "any",
+  "share_target": {
+    "action": "/?share=1",
+    "method": "GET",
+    "params": {
+      "title": "shareTitle",
+      "text": "shareText",
+      "url": "shareUrl"
+    }
+  }
 }

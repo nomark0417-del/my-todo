@@ -100,6 +100,7 @@
         <button type="button" class="icon-btn" id="notifToggleBtn">🔔 <span id="notifLabel">알림 끔</span></button>
         <button type="button" class="icon-btn" id="accentOpenBtn">🎨 브랜드 룩북 · 테마 (71종)</button>
         <button type="button" class="icon-btn" id="gcalMenuOpenBtn">📆 구글 캘린더 불러오기</button>
+        <button type="button" class="icon-btn" id="tgMenuOpenBtn">💬 텔레그램 봇 연동</button>
         <button type="button" class="icon-btn" id="openTourBtn">🧭 사용법 투어</button>
         <a class="icon-btn" id="openPosterLink" href="poster.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🖼️ 앱 소개 포스터</a>
         <button type="button" class="icon-btn" id="printBtn">🖨️ 인쇄하기</button>
@@ -166,6 +167,7 @@
           <div>
             <h2 id="viewHeading">오늘 할 일</h2>
             <div class="hero-sub" id="viewSub">오늘 날짜와 집중할 일정을 한눈에 정리합니다.</div>
+            <button type="button" id="weatherBadge" title="클릭해서 날씨 지역 변경" style="margin-top:0.35rem;display:inline-flex;align-items:center;gap:0.35rem;padding:0.2rem 0.58rem;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.16);color:#fff;font-size:0.74rem;font-weight:700;cursor:pointer;">⛅ 날씨 불러오는 중...</button>
           </div>
         </div>
         <div class="hero-stats">
@@ -872,6 +874,68 @@
           📁 .ics 파일 열기
           <input type="file" id="gcalFileInput" accept=".ics,text/calendar" style="display:none;">
         </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Weather Location Modal -->
+<div class="modal-backdrop" id="weatherModal">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-head">
+      <h3>⛅ 날씨 지역 설정</h3>
+      <button type="button" class="icon-btn" id="closeWeatherModalBtn">닫기</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+      <label style="font-size:0.78rem;font-weight:700;color:var(--text-muted);display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
+        <input type="checkbox" id="weatherEnabledChk" checked>
+        <span>상단 배너 및 아침 브리핑에 오늘 날씨 표시</span>
+      </label>
+      <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:0.35rem;" id="weatherCityPresets">
+        <button type="button" class="icon-btn" data-wcity="서울" data-wlat="37.5665" data-wlon="126.9780" style="justify-content:center;">서울</button>
+        <button type="button" class="icon-btn" data-wcity="부산" data-wlat="35.1796" data-wlon="129.0756" style="justify-content:center;">부산</button>
+        <button type="button" class="icon-btn" data-wcity="대구" data-wlat="35.8714" data-wlon="128.6014" style="justify-content:center;">대구</button>
+        <button type="button" class="icon-btn" data-wcity="인천" data-wlat="37.4563" data-wlon="126.7052" style="justify-content:center;">인천</button>
+        <button type="button" class="icon-btn" data-wcity="광주" data-wlat="35.1595" data-wlon="126.8526" style="justify-content:center;">광주</button>
+        <button type="button" class="icon-btn" data-wcity="대전" data-wlat="36.3504" data-wlon="127.3845" style="justify-content:center;">대전</button>
+        <button type="button" class="icon-btn" data-wcity="울산" data-wlat="35.5384" data-wlon="129.3114" style="justify-content:center;">울산</button>
+        <button type="button" class="icon-btn" data-wcity="제주" data-wlat="33.4996" data-wlon="126.5312" style="justify-content:center;">제주</button>
+      </div>
+      <button type="button" class="icon-btn primary" id="weatherGpsBtn" style="justify-content:center;">📍 현재 내 위치(GPS)로 설정</button>
+      <div id="weatherModalStatus" style="font-size:0.76rem;color:var(--text-muted);min-height:1rem;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Telegram Bot Integration Modal -->
+<div class="modal-backdrop" id="telegramModal">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-head">
+      <h3>💬 텔레그램 봇 연동</h3>
+      <button type="button" class="icon-btn" id="closeTelegramModalBtn">닫기</button>
+    </div>
+    <div class="info-box" style="font-size:0.77rem;line-height:1.5;">
+      <strong>1) Bot Token:</strong> 텔레그램에서 <code>@BotFather</code> → <code>/newbot</code>으로 봇을 만들고 토큰을 복사하세요.<br>
+      <strong>2) Chat ID:</strong> 내 봇에게 아무 메시지나 보낸 뒤 <code>@userinfobot</code> 또는 <code>getUpdates</code>로 확인한 숫자 ID를 입력하세요.<br>
+      <span style="color:var(--text-muted);">※ 양방향 웹훅을 연결하면 텔레그램에서 보낸 메시지가 앱의 <strong>오늘 할 일</strong>로 바로 들어옵니다.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.55rem;">
+      <label style="font-size:0.75rem;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;gap:0.2rem;">
+        <span>Bot Token</span>
+        <input type="password" class="field-control" id="tgBotTokenInput" placeholder="123456789:AAH..." autocomplete="off">
+      </label>
+      <label style="font-size:0.75rem;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;gap:0.2rem;">
+        <span>Chat ID</span>
+        <input type="text" class="field-control" id="tgChatIdInput" placeholder="예: 123456789">
+      </label>
+      <div id="tgStatusMsg" style="font-size:0.76rem;color:var(--text-muted);min-height:1.1rem;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+        <button type="button" class="icon-btn" id="tgTestBtn" style="justify-content:center;">🔔 연결 테스트</button>
+        <button type="button" class="icon-btn primary" id="tgSendSummaryBtn" style="justify-content:center;">📤 오늘 요약 지금 보내기</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:0.45rem;">
+        <button type="button" class="icon-btn" id="tgSetupWebhookBtn" style="justify-content:center;">🔗 양방향 웹훅 연결</button>
+        <button type="button" class="icon-btn" id="tgDisconnectWebhookBtn" style="justify-content:center;">연결 해제</button>
       </div>
     </div>
   </div>
@@ -2371,7 +2435,7 @@
   }
 
   function loadPrefs() {
-    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', lookbookId: '', gcalIcsUrl: '', gcalCalendars: [], gcalPruneDeleted: true, gcalRange: 'recent', gcalAutoSync: false, gcalLastSync: 0, plannedExcludeEvents: false, lastMyDayAutoDate: '', focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
+    var dft = { theme: 'light', scale: 1, notif: true, notifSound: true, allDayNotif: true, dailyBriefing: true, morningTime: '09:00', defaultRemind: 10, accent: 'indigo', lookbookId: '', gcalIcsUrl: '', gcalCalendars: [], gcalPruneDeleted: true, gcalRange: 'recent', gcalAutoSync: false, gcalLastSync: 0, plannedExcludeEvents: false, lastMyDayAutoDate: '', weatherEnabled: true, weatherCity: '서울', weatherLat: 37.5665, weatherLon: 126.9780, tgBotToken: '', tgChatId: '', tgWebhookConnected: false, focusRule: 'auto', hideNowFocus: false, oneThingCollapsed: false };
     try {
       var raw = localStorage.getItem(PREF_KEY);
       if (!raw) return dft;
@@ -2403,6 +2467,13 @@
         gcalLastSync: typeof p.gcalLastSync === 'number' ? p.gcalLastSync : 0,
         plannedExcludeEvents: Boolean(p.plannedExcludeEvents),
         lastMyDayAutoDate: typeof p.lastMyDayAutoDate === 'string' ? p.lastMyDayAutoDate : '',
+        weatherEnabled: p.weatherEnabled !== undefined ? Boolean(p.weatherEnabled) : true,
+        weatherCity: typeof p.weatherCity === 'string' && p.weatherCity ? p.weatherCity : '서울',
+        weatherLat: typeof p.weatherLat === 'number' && !isNaN(p.weatherLat) ? p.weatherLat : 37.5665,
+        weatherLon: typeof p.weatherLon === 'number' && !isNaN(p.weatherLon) ? p.weatherLon : 126.9780,
+        tgBotToken: typeof p.tgBotToken === 'string' ? p.tgBotToken : '',
+        tgChatId: typeof p.tgChatId === 'string' ? p.tgChatId : '',
+        tgWebhookConnected: Boolean(p.tgWebhookConnected),
         focusRule: validRules[p.focusRule] ? p.focusRule : 'auto',
         hideNowFocus: Boolean(p.hideNowFocus),
         oneThingCollapsed: Boolean(p.oneThingCollapsed)
@@ -7927,10 +7998,258 @@
       }
     });
   }
+  // --- 1. PWA Share Target ---
+  function handleIncomingShareTarget() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var sTitle = (sp.get('shareTitle') || '').trim();
+      var sText = (sp.get('shareText') || '').trim();
+      var sUrl = (sp.get('shareUrl') || '').trim();
+      if (!sTitle && !sText && !sUrl) return;
+      if (!sUrl && sText) {
+        var urlMatch = sText.match(/https?:\/\/[^\s]+/i);
+        if (urlMatch) sUrl = urlMatch[0];
+      }
+      var taskTitle = sTitle || (sText ? sText.split(/\r?\n/)[0].slice(0, 100) : '') || sUrl || '공유된 항목';
+      var noteLines = [];
+      if (sText && sText !== taskTitle) noteLines.push(sText);
+      if (sUrl) noteLines.push('🔗 ' + sUrl);
+      var atts = [];
+      if (sUrl && /^https?:\/\//i.test(sUrl)) {
+        atts.push({ id: uid('att'), name: sTitle || '공유 링크', type: 'link', url: sUrl });
+      }
+      var now = Date.now();
+      state.tasks.unshift({
+        id: uid('share'),
+        kind: 'todo',
+        title: taskTitle.slice(0, 120),
+        listId: (state.lists[0] && state.lists[0].id) || 'list_default',
+        myDay: true,
+        starred: false,
+        ddayPin: false,
+        sticker: '📲',
+        done: false,
+        startDate: '',
+        dueDate: todayStr(0),
+        dueTime: '',
+        endTime: '',
+        repeat: 'none',
+        note: noteLines.join('\n\n'),
+        order: -now,
+        subtasks: [],
+        attachments: atts,
+        tags: ['공유'],
+        createdAt: now,
+        updatedAt: now
+      });
+      saveState();
+      renderAll();
+      showToast('📲 공유된 내용을 오늘 할 일에 추가했습니다.');
+      if (history && history.replaceState) {
+        history.replaceState({}, '', location.pathname);
+      }
+    } catch (e) {}
+  }
+
+  // --- 2. Open-Meteo Weather API ---
+  var WEATHER_CACHE_KEY = 'sinabro_weather_cache_v1';
+  var latestWeatherSummary = '';
+  function wmoToEmojiDesc(code) {
+    if (code === 0) return ['☀️', '맑음'];
+    if (code <= 2) return ['🌤️', '구름 조금'];
+    if (code === 3) return ['☁️', '흐림'];
+    if (code === 45 || code === 48) return ['🌫️', '안개'];
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return ['🌧️', '비'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️', '눈'];
+    if (code >= 95) return ['⛈️', '천둥번개'];
+    return ['⛅', '변덕'];
+  }
+  function renderWeatherBadge(data) {
+    var el = document.getElementById('weatherBadge');
+    if (!el) return;
+    if (prefs.weatherEnabled === false) { el.style.display = 'none'; latestWeatherSummary = ''; return; }
+    el.style.display = 'inline-flex';
+    if (!data || !data.current) { el.textContent = '⛅ ' + (prefs.weatherCity || '서울') + ' 날씨 설정'; return; }
+    var info = wmoToEmojiDesc(Number(data.current.weather_code));
+    var temp = Math.round(Number(data.current.temperature_2m));
+    var tMin = data.daily && data.daily.temperature_2m_min ? Math.round(data.daily.temperature_2m_min[0]) : null;
+    var tMax = data.daily && data.daily.temperature_2m_max ? Math.round(data.daily.temperature_2m_max[0]) : null;
+    var pop = data.daily && data.daily.precipitation_probability_max ? data.daily.precipitation_probability_max[0] : null;
+    var rangeTxt = (tMin !== null && tMax !== null) ? (' (' + tMin + '°/' + tMax + '°') + (pop !== null ? ' · 강수 ' + pop + '%' : '') + ')' : '';
+    latestWeatherSummary = info[0] + ' ' + (prefs.weatherCity || '서울') + ' ' + temp + '°C ' + info[1] + rangeTxt;
+    el.textContent = latestWeatherSummary;
+  }
+  function loadWeather(force) {
+    if (prefs.weatherEnabled === false) { renderWeatherBadge(null); return; }
+    var lat = prefs.weatherLat || 37.5665;
+    var lon = prefs.weatherLon || 126.9780;
+    try {
+      if (!force) {
+        var raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        if (raw) {
+          var cached = JSON.parse(raw);
+          if (cached && cached.ts && (Date.now() - cached.ts < 30 * 60 * 1000) && Math.abs(cached.lat - lat) < 0.01 && Math.abs(cached.lon - lon) < 0.01) {
+            renderWeatherBadge(cached.data);
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+    var apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1';
+    fetch(apiUrl)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.current) return;
+        try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), lat: lat, lon: lon, data: d })); } catch (e) {}
+        renderWeatherBadge(d);
+      })
+      .catch(function () { renderWeatherBadge(null); });
+  }
+  var weatherBadgeEl = document.getElementById('weatherBadge');
+  if (weatherBadgeEl) {
+    weatherBadgeEl.addEventListener('click', function () {
+      var chk = document.getElementById('weatherEnabledChk');
+      if (chk) chk.checked = prefs.weatherEnabled !== false;
+      var st = document.getElementById('weatherModalStatus');
+      if (st) st.textContent = '현재 설정: ' + (prefs.weatherCity || '서울');
+      document.getElementById('weatherModal').classList.add('open');
+    });
+  }
+  document.getElementById('closeWeatherModalBtn').addEventListener('click', function () {
+    document.getElementById('weatherModal').classList.remove('open');
+  });
+  document.getElementById('weatherEnabledChk').addEventListener('change', function () {
+    prefs.weatherEnabled = Boolean(this.checked);
+    savePrefs();
+    loadWeather(false);
+  });
+  document.getElementById('weatherCityPresets').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-wcity]');
+    if (!btn) return;
+    prefs.weatherEnabled = true;
+    prefs.weatherCity = btn.getAttribute('data-wcity');
+    prefs.weatherLat = parseFloat(btn.getAttribute('data-wlat'));
+    prefs.weatherLon = parseFloat(btn.getAttribute('data-wlon'));
+    document.getElementById('weatherEnabledChk').checked = true;
+    savePrefs();
+    loadWeather(true);
+    document.getElementById('weatherModal').classList.remove('open');
+    showToast('날씨 지역을 ' + prefs.weatherCity + '로 설정했습니다.');
+  });
+  document.getElementById('weatherGpsBtn').addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      document.getElementById('weatherModalStatus').textContent = '이 브라우저는 위치 정보(GPS)를 지원하지 않습니다.';
+      return;
+    }
+    document.getElementById('weatherModalStatus').textContent = '현재 위치를 확인하는 중...';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      prefs.weatherEnabled = true;
+      prefs.weatherCity = '내 위치';
+      prefs.weatherLat = Number(pos.coords.latitude.toFixed(4));
+      prefs.weatherLon = Number(pos.coords.longitude.toFixed(4));
+      document.getElementById('weatherEnabledChk').checked = true;
+      savePrefs();
+      loadWeather(true);
+      document.getElementById('weatherModal').classList.remove('open');
+      showToast('현재 위치 날씨로 설정했습니다.');
+    }, function () {
+      document.getElementById('weatherModalStatus').textContent = '위치 권한이 거부되었거나 가져올 수 없습니다.';
+    }, { timeout: 8000 });
+  });
+
+  // --- 3. Telegram Bot Integration ---
+  function updateTgStatus(msg, isErr) {
+    var el = document.getElementById('tgStatusMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? 'var(--danger)' : 'var(--primary)';
+  }
+  function buildTodayTelegramSummary() {
+    var today = todayStr(0);
+    var items = state.tasks.filter(function (t) {
+      return !t.done && t.kind !== 'note' && (t.myDay || t.dueDate === today || t.startDate === today);
+    });
+    var header = '☀️ MY-TO DO 오늘 요약 (' + today + ')';
+    if (latestWeatherSummary) header += '\n' + latestWeatherSummary;
+    if (!items.length) return header + '\n\n등록된 오늘 할 일·일정이 없습니다.';
+    var lines = items.slice(0, 20).map(function (t, i) {
+      var icon = t.kind === 'event' ? '📅' : '☑️';
+      var tm = t.dueTime ? ' (' + t.dueTime + ')' : '';
+      return (i + 1) + '. ' + icon + ' ' + t.title + tm;
+    });
+    return header + '\n\n총 ' + items.length + '건:\n' + lines.join('\n');
+  }
+  function saveTgInputsToPrefs() {
+    prefs.tgBotToken = (document.getElementById('tgBotTokenInput').value || '').trim();
+    prefs.tgChatId = (document.getElementById('tgChatIdInput').value || '').trim();
+    savePrefs();
+  }
+  function callTelegramApi(payload, okMsg) {
+    updateTgStatus('요청 처리 중...', false);
+    return fetch('/api/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || !res.data.ok) {
+          var err = (res.data && res.data.error) || '텔레그램 요청 실패';
+          updateTgStatus('❌ ' + err, true);
+          return false;
+        }
+        updateTgStatus('✅ ' + okMsg, false);
+        showToast(okMsg);
+        return true;
+      })
+      .catch(function () {
+        updateTgStatus('❌ 서버(/api/telegram)에 연결할 수 없습니다. Cloudflare 배포 환경에서 이용해 주세요.', true);
+        return false;
+      });
+  }
+  document.getElementById('tgMenuOpenBtn').addEventListener('click', function () {
+    document.getElementById('moreMenu').classList.remove('open');
+    document.getElementById('tgBotTokenInput').value = prefs.tgBotToken || '';
+    document.getElementById('tgChatIdInput').value = prefs.tgChatId || '';
+    updateTgStatus(prefs.tgWebhookConnected ? '현재 양방향 웹훅이 연결되어 있습니다.' : '', false);
+    document.getElementById('telegramModal').classList.add('open');
+  });
+  document.getElementById('closeTelegramModalBtn').addEventListener('click', function () {
+    document.getElementById('telegramModal').classList.remove('open');
+  });
+  document.getElementById('tgTestBtn').addEventListener('click', function () {
+    saveTgInputsToPrefs();
+    callTelegramApi({ action: 'test', botToken: prefs.tgBotToken, chatId: prefs.tgChatId }, '테스트 메시지를 보냈습니다!');
+  });
+  document.getElementById('tgSendSummaryBtn').addEventListener('click', function () {
+    saveTgInputsToPrefs();
+    callTelegramApi({ action: 'send_summary', botToken: prefs.tgBotToken, chatId: prefs.tgChatId, text: buildTodayTelegramSummary() }, '오늘 요약을 텔레그램으로 전송했습니다!');
+  });
+  document.getElementById('tgSetupWebhookBtn').addEventListener('click', function () {
+    saveTgInputsToPrefs();
+    var cfg = getSyncCfg();
+    var activePin = cfg.pin || (cfg.token && cfg.username ? ('user:' + cfg.username) : '');
+    if (!activePin) {
+      updateTgStatus('❌ 먼저 상단 [동기화 · 내 DB]에서 로그인하거나 동기화 PIN을 연결해 주세요.', true);
+      return;
+    }
+    callTelegramApi({ action: 'setup_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId, syncPin: activePin }, '양방향 웹훅이 연결되었습니다!').then(function (ok) {
+      if (ok) { prefs.tgWebhookConnected = true; savePrefs(); }
+    });
+  });
+  document.getElementById('tgDisconnectWebhookBtn').addEventListener('click', function () {
+    saveTgInputsToPrefs();
+    callTelegramApi({ action: 'disconnect_webhook', botToken: prefs.tgBotToken, chatId: prefs.tgChatId }, '양방향 웹훅 연결을 해제했습니다.').then(function (ok) {
+      if (ok) { prefs.tgWebhookConnected = false; savePrefs(); }
+    });
+  });
+
   try {
     var openId = new URLSearchParams(location.search).get('openTask');
     if (openId && getTaskById(openId)) openTaskDetail(openId);
   } catch (e) {}
+  handleIncomingShareTarget();
+  loadWeather(false);
 })();
 </script>
 </body>

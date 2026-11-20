@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS todo_sync (
   state_json TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS todo_telegram (
+  chat_id TEXT PRIMARY KEY,
+  bot_token TEXT NOT NULL,
+  sync_pin TEXT NOT NULL,
+  webhook_secret TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
