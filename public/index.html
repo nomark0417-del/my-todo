@@ -3626,7 +3626,7 @@
     lists = container.lists;
 
     var tasks = (st.tasks || []).map(function (t, idx) {
-      var kindVal = t.kind === 'event' ? 'event' : (t.kind === 'note' ? 'note' : 'todo');
+      var kindVal = (t.kind === 'event' || t.isEvent || t.listId === 'list_gcal' || String(t.id || '').indexOf('gcal_') === 0) ? 'event' : (t.kind === 'note' ? 'note' : 'todo');
       var wm = kindVal === 'note' ? 0 : (typeof t.workMinutes === 'number' && !isNaN(t.workMinutes) && t.workMinutes >= 0 ? Math.min(240, Math.round(t.workMinutes)) : 25);
       return {
         id: String(t.id || uid('task')),
@@ -9128,6 +9128,7 @@
     if (!state.lists.some(function (l) { return l.id === gcalListId; })) {
       state.lists.push({ id: gcalListId, name: '📆 구글 캘린더', color: '#0d9488', folderId: '', order: state.lists.length + 1 });
     }
+    var today = todayStr(0);
     var added = 0, updated = 0;
     events.forEach(function (ev) {
       var startD = ev.dtstart.date;
@@ -9138,6 +9139,7 @@
       if (minDate && endD < minDate) return;
       if (maxDate && startD > maxDate) return;
 
+      var isTodayEvent = Boolean(startD && startD <= today && today <= (endD || startD));
       var startT = ev.dtstart.isAllDay ? '' : (ev.dtstart.time || '');
       var endT = (ev.dtend && !ev.dtend.isAllDay) ? (ev.dtend.time || '') : '';
       var noteParts = [];
@@ -9148,14 +9150,18 @@
 
       var existing = state.tasks.find(function (t) { return t.id === gid || (ev.uid && t.gcalUid === ev.uid && t.startDate === startD); });
       if (existing) {
-        var changed = existing.title !== ev.summary || existing.startDate !== startD || existing.dueDate !== endD || existing.dueTime !== startT || (existing.endTime || '') !== endT;
+        var changed = existing.title !== ev.summary || existing.kind !== 'event' || existing.startDate !== startD || existing.dueDate !== endD || existing.dueTime !== startT || (existing.endTime || '') !== endT;
         existing.title = ev.summary;
+        existing.kind = 'event';
+        if (isTodayEvent && !existing.myDay) {
+          existing.myDay = true;
+          changed = true;
+        }
         existing.startDate = startD;
         existing.dueDate = endD;
         existing.dueTime = startT;
         existing.endTime = endT;
         if (noteTxt && !existing.note) existing.note = noteTxt;
-        existing.isEvent = true;
         if (changed) { existing.updatedAt = Date.now(); updated++; }
       } else {
         state.tasks.unshift({
@@ -9163,8 +9169,8 @@
           gcalUid: ev.uid || '',
           title: ev.summary,
           listId: gcalListId,
-          myDay: startD === todayStr(0),
-          isEvent: true,
+          myDay: isTodayEvent,
+          kind: 'event',
           starred: false,
           ddayPin: false,
           sticker: '📆',
