@@ -200,7 +200,20 @@ async function handleWebhook(context, secret) {
   if (!parsedInput.title) return jsonRes({ ok: true });
 
   const now = Date.now();
-  const defaultListId = (state.lists && state.lists[0] && state.lists[0].id) || "list_default";
+  const writingFolderIds = new Set(["fld_gaeddong"]);
+  (state.folders || []).forEach((f) => {
+    if (f && (f.kind === "writing" || f.id === "fld_gaeddong")) writingFolderIds.add(f.id);
+  });
+  state.lists = Array.isArray(state.lists) ? state.lists : [];
+  let scheduleList = state.lists.find(
+    (l) => l && l.id !== "list_gaeddong_diary" && !writingFolderIds.has(l.folderId) &&
+      (l.id === "list_schedule" || String(l.name || "").replace(/^[^\w가-힣]+/, "").trim() === "일정")
+  );
+  if (!scheduleList) {
+    scheduleList = { id: "list_schedule", name: "📅 일정", color: "#0d9488", folderId: "", order: state.lists.length + 1 };
+    state.lists.push(scheduleList);
+  }
+  const defaultListId = scheduleList.id;
   state.tasks = Array.isArray(state.tasks) ? state.tasks : [];
   state.tasks.unshift({
     id: `tg_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`,

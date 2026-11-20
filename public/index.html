@@ -2000,16 +2000,26 @@
     folders = container.folders;
     lists = container.lists;
 
+    var writingFolderIds = {};
+    folders.forEach(function (f) { if (f.kind === 'writing' || f.id === WRITING_FOLDER_ID) writingFolderIds[f.id] = true; });
+    var writingListIds = {};
+    lists.forEach(function (l) { if (l.id === WRITING_LIST_ID || writingFolderIds[l.folderId]) writingListIds[l.id] = true; });
+    var defaultTodoList = lists.find(function (l) { return !writingListIds[l.id]; }) || lists[0];
+
     var tasks = (st.tasks || []).map(function (t, idx) {
       var kindVal = (t.kind === 'event' || t.isEvent || t.listId === 'list_gcal' || String(t.id || '').indexOf('gcal_') === 0) ? 'event' : (t.kind === 'note' ? 'note' : 'todo');
       var wm = kindVal === 'note' ? 0 : (typeof t.workMinutes === 'number' && !isNaN(t.workMinutes) && t.workMinutes >= 0 ? Math.min(240, Math.round(t.workMinutes)) : 25);
+      var resolvedListId = validListIds[t.listId] ? t.listId : defaultTodoList.id;
+      if (kindVal !== 'note' && writingListIds[resolvedListId] && defaultTodoList && !writingListIds[defaultTodoList.id]) {
+        resolvedListId = defaultTodoList.id;
+      }
       return {
         id: String(t.id || uid('task')),
         kind: kindVal,
         why: kindVal === 'note' ? '' : String(t.why || ''),
         workMinutes: wm,
         title: String(t.title || (kindVal === 'note' ? '제목 없는 글' : '제목 없음')),
-        listId: validListIds[t.listId] ? t.listId : lists[0].id,
+        listId: resolvedListId,
         myDay: Boolean(t.myDay), starred: Boolean(t.starred), ddayPin: Boolean(t.ddayPin),
         sticker: String(t.sticker || ''), done: Boolean(t.done),
         writingCat: kindVal === 'note' ? String(t.writingCat || '') : '',
@@ -8023,11 +8033,18 @@
         atts.push({ id: uid('att'), name: sTitle || '공유 링크', type: 'link', url: sUrl });
       }
       var now = Date.now();
+      var scheduleList = state.lists.find(function (l) {
+        return !isWritingListObj(l) && (l.id === 'list_schedule' || String(l.name || '').replace(/^[^\w가-힣]+/, '').trim() === '일정');
+      });
+      if (!scheduleList) {
+        scheduleList = { id: 'list_schedule', name: '📅 일정', color: '#0d9488', folderId: '', order: state.lists.length + 1 };
+        state.lists.push(scheduleList);
+      }
       state.tasks.unshift({
         id: uid('share'),
         kind: 'todo',
         title: taskTitle.slice(0, 120),
-        listId: (state.lists[0] && state.lists[0].id) || 'list_default',
+        listId: scheduleList.id,
         myDay: true,
         starred: false,
         ddayPin: false,
