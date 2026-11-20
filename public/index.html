@@ -7670,7 +7670,8 @@
       var rule = ev.rrule;
       var freq = rule.FREQ;
       var interval = Math.max(1, parseInt(rule.INTERVAL || '1', 10) || 1);
-      var maxCount = rule.COUNT ? Math.max(1, parseInt(rule.COUNT, 10) || 1) : 500;
+      var hasCount = Boolean(rule.COUNT);
+      var maxCount = hasCount ? Math.max(1, parseInt(rule.COUNT, 10) || 1) : 20000;
       var untilObj = rule.UNTIL ? parseIcsDateVal(rule.UNTIL) : null;
       var untilDate = (untilObj && untilObj.date) ? untilObj.date : expandMax;
       if (untilDate > expandMax) untilDate = expandMax;
@@ -7692,7 +7693,7 @@
         var targetDays = rule.BYDAY.split(',').map(function (d) { return dayMap[d.slice(-2)]; }).filter(function (n) { return n !== undefined; });
         if (!targetDays.length) targetDays = [new Date(baseStart + 'T00:00:00').getDay()];
         var weekStart = shiftIsoDate(baseStart, -new Date(baseStart + 'T00:00:00').getDay());
-        while (weekStart <= untilDate && emitted < maxCount && guard < 600) {
+        while (weekStart <= untilDate && emitted < maxCount && guard < 5000) {
           guard++;
           for (var wi = 0; wi < 7 && emitted < maxCount; wi++) {
             var cand = shiftIsoDate(weekStart, wi);
@@ -7706,7 +7707,7 @@
           weekStart = shiftIsoDate(weekStart, 7 * interval);
         }
       } else {
-        while (curD <= untilDate && emitted < maxCount && guard < 800) {
+        while (curD <= untilDate && emitted < maxCount && guard < 20000) {
           guard++;
           emitOcc(curD);
           emitted++;
@@ -7835,7 +7836,7 @@
       renderAll();
       if (typeof checkNotifications === 'function') checkNotifications(true);
     }
-    return { total: occurrences.length, added: added, updated: updated, removed: removed };
+    return { rawCount: events.length, total: occurrences.length, added: added, updated: updated, removed: removed };
   }
   function updateGcalStatusMsg(msg, isErr) {
     var el = document.getElementById('gcalSyncStatusMsg');
@@ -7914,7 +7915,7 @@
     if (btn && !silent) { btn.disabled = true; btn.textContent = '⏳ 구글 일정 불러오는 중...'; }
     if (!silent) updateGcalStatusMsg('구글 캘린더 ' + cals.length + '개에서 일정을 가져오는 중입니다...', false);
 
-    var totals = { added: 0, updated: 0, removed: 0, errors: [] };
+    var totals = { rawCount: 0, total: 0, added: 0, updated: 0, removed: 0, errors: [] };
     Promise.all(cals.map(function (cal, idx) {
       return fetch('/api/gcal', {
         method: 'POST',
@@ -7934,6 +7935,8 @@
             listColor: cal.color,
             pruneDeleted: prefs.gcalPruneDeleted !== false
           });
+          totals.rawCount += res.rawCount || 0;
+          totals.total += res.total || 0;
           totals.added += res.added;
           totals.updated += res.updated;
           totals.removed += res.removed;
@@ -7948,7 +7951,7 @@
       }
       prefs.gcalLastSync = Date.now();
       savePrefs();
-      var summaryMsg = '✅ 완료! (추가 ' + totals.added + ' · 수정 ' + totals.updated + (totals.removed ? ' · 삭제정리 ' + totals.removed : '') + ')';
+      var summaryMsg = '✅ 완료! (원본 ' + totals.rawCount + '건 · 기간내 ' + totals.total + '건 / 추가 ' + totals.added + ' · 수정 ' + totals.updated + (totals.removed ? ' · 삭제정리 ' + totals.removed : '') + ')';
       if (totals.errors.length) summaryMsg += ' / 일부 오류: ' + totals.errors.join(', ');
       if (!silent) {
         updateGcalStatusMsg(summaryMsg, false);
