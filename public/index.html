@@ -2037,7 +2037,8 @@
         attachments: Array.isArray(t.attachments) ? t.attachments.map(function (a) {
           return { id: String(a.id || uid('att')), name: String(a.name || '첨부'), type: String(a.type || 'link'), url: String(a.url || '') };
         }) : [],
-        createdAt: Number(t.createdAt) || Date.now()
+        createdAt: Number(t.createdAt) || Date.now(),
+        completedAt: Number(t.completedAt) || 0
       };
     });
     var rawWcats = Array.isArray(st.writingCategories) && st.writingCategories.length ? st.writingCategories : DEFAULT_WRITING_CATEGORIES;
@@ -2779,6 +2780,7 @@
     var task = getTaskById(taskId) || state.tasks.find(function (t) { return t.id === taskId; });
     if (!task) return;
     task.done = !task.done;
+    task.completedAt = task.done ? Date.now() : 0;
     syncOneThingsFromTask(task);
     if (task.done && focusTaskId === taskId) focusTaskId = null;
     if (task.done && task.repeat && task.repeat !== 'none') {
@@ -3426,28 +3428,35 @@
     if (statResetEls[2]) statResetEls[2].textContent = '달성률';
 
     var pending = 0, done = 0;
-    if (activeFilter.type === 'tag') {
-      getFilteredTasks().forEach(function (t) { if (t.done) done++; else pending++; });
-    } else if (activeFilter.type === 'list') {
-      pending = idx.listPending[activeFilter.id] || 0;
-      done = idx.listDone[activeFilter.id] || 0;
-    } else if (activeFilter.type === 'folder') {
-      pending = idx.folderPending[activeFilter.id] || 0;
-      done = idx.folderDone[activeFilter.id] || 0;
-    } else if (activeFilter.type === 'smart' && activeFilter.id === 'myday') {
-      state.tasks.forEach(function (t) {
-        if (t.kind === 'note' || !t.myDay) return;
-        if (t.done) done++;
-        else pending++;
-      });
-    } else if (activeFilter.type === 'smart' && activeFilter.id === 'events') {
+    var t0 = idx.t0 || todayStr(0);
+    var matchesTabScope = function (t) {
+      if (t.kind === 'note') return false;
+      if (activeFilter.type === 'tag') {
+        var tgTarget = String(activeFilter.id || '').toLowerCase();
+        return Boolean(tgTarget && t.tags && t.tags.some(function (tg) { return tg.toLowerCase() === tgTarget; }));
+      }
+      if (activeFilter.type === 'list') return t.listId === activeFilter.id;
+      if (activeFilter.type === 'folder') {
+        var lst = getListById(t.listId);
+        return Boolean(lst && lst.folderId === activeFilter.id);
+      }
+      if (activeFilter.type === 'smart') {
+        if (activeFilter.id === 'events') return t.kind === 'event';
+        if (activeFilter.id === 'starred') return Boolean(t.starred);
+        if (activeFilter.id === 'planned') return Boolean(t.dueDate || t.startDate) && !(prefs.plannedExcludeEvents && t.kind === 'event');
+        if (activeFilter.id === 'myday') return Boolean(t.myDay || t.dueDate === t0 || t.startDate === t0);
+      }
+      return true;
+    };
+
+    if (viewMode === 'week' || viewMode === 'calendar') {
       var rangeStart = '', rangeEnd = '';
       if (viewMode === 'week') {
         var mon = getMondayOfWeek(weekAnchorDate);
         var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
         rangeStart = dateToStr(mon);
         rangeEnd = dateToStr(sun);
-      } else if (viewMode === 'calendar') {
+      } else {
         var cYear = calDate.getFullYear(), cMonth = calDate.getMonth();
         var lastD = new Date(cYear, cMonth + 1, 0).getDate();
         var ymStr = cYear + '-' + String(cMonth + 1).padStart(2, '0');
@@ -3455,12 +3464,36 @@
         rangeEnd = ymStr + '-' + String(lastD).padStart(2, '0');
       }
       state.tasks.forEach(function (t) {
-        if (t.kind !== 'event') return;
-        if (rangeStart && rangeEnd) {
-          var sD = t.startDate || t.dueDate || '';
-          var eD = t.dueDate || t.startDate || '';
-          if (!sD || !eD || eD < rangeStart || sD > rangeEnd) return;
+        if (!matchesTabScope(t)) return;
+        var sD = t.startDate || t.dueDate || '';
+        var eD = t.dueDate || t.startDate || '';
+        if (!sD || !eD || eD < rangeStart || sD > rangeEnd) return;
+        if (t.done) done++;
+        else pending++;
+      });
+    } else if (activeFilter.type === 'smart' && activeFilter.id === 'myday') {
+      state.tasks.forEach(function (t) {
+        if (t.kind === 'note') return;
+        if (!t.done) {
+          if (t.myDay) pending++;
+        } else {
+          var completedToday = t.completedAt ? (dateToStr(new Date(t.completedAt)) === t0) : (t.myDay || t.dueDate === t0 || t.startDate === t0);
+          if (completedToday && (t.myDay || t.dueDate === t0 || t.startDate === t0 || (t.completedAt && dateToStr(new Date(t.completedAt)) === t0))) {
+            done++;
+          }
         }
+      });
+    } else if (activeFilter.type === 'tag') {
+      getFilteredTasks().forEach(function (t) { if (t.done) done++; else pending++; });
+    } else if (activeFilter.type === 'list') {
+      pending = idx.listPending[activeFilter.id] || 0;
+      done = idx.listDone[activeFilter.id] || 0;
+    } else if (activeFilter.type === 'folder') {
+      pending = idx.folderPending[activeFilter.id] || 0;
+      done = idx.folderDone[activeFilter.id] || 0;
+    } else if (activeFilter.type === 'smart' && activeFilter.id === 'events') {
+      state.tasks.forEach(function (t) {
+        if (t.kind !== 'event') return;
         if (t.done) done++;
         else pending++;
       });
