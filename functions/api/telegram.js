@@ -182,7 +182,16 @@ async function handleWebhook(context, secret) {
 
   const today = todayKstIso();
   if (rawText === "/today") {
-    const items = (state.tasks || []).filter((t) => !t.done && t.kind !== "note" && (t.myDay || t.dueDate === today || t.startDate === today));
+    const items = (state.tasks || []).filter((t) => {
+      if (t.done || t.kind === "note") return false;
+      if (t.myDay) return true;
+      if (t.startDate && t.dueDate) {
+        const s = t.startDate <= t.dueDate ? t.startDate : t.dueDate;
+        const e = t.startDate <= t.dueDate ? t.dueDate : t.startDate;
+        return today >= s && today <= e;
+      }
+      return t.dueDate === today || t.startDate === today;
+    });
     if (!items.length) {
       await sendTelegramMessage(row.bot_token, row.chat_id, `☀️ 오늘(${today}) 등록된 할 일·일정이 없습니다.`).catch(() => {});
     } else {
