@@ -1205,6 +1205,17 @@
   }
   .cal-task-pill.is-event { background: #0d9488; border-left: 2.5px solid #99f6e4; }
   .cal-task-pill.done { background: var(--text-faint); text-decoration: line-through; }
+  .cal-span-tag {
+    display: inline-block; font-size: 0.58rem; font-weight: 800; letter-spacing: -0.02em;
+    padding: 0 0.22rem; margin-right: 0.2rem; border-radius: 0.2rem;
+    background: rgba(255, 255, 255, 0.24); color: #fff;
+  }
+  .week-span-tag {
+    display: inline-block; font-size: 0.66rem; font-weight: 800;
+    padding: 0.02rem 0.3rem; margin-right: 0.24rem; border-radius: 0.26rem;
+    background: var(--primary-soft); color: var(--primary); vertical-align: baseline;
+  }
+  .week-task-item.done .week-span-tag { background: var(--surface-2); color: var(--text-faint); }
   .cal-agenda-card {
     margin-top: 0.85rem; padding: 0.82rem 0.9rem; border-radius: var(--radius-md);
     background: var(--surface-2); border: 1px solid var(--border);

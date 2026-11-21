@@ -2783,6 +2783,23 @@
     return ds >= span.s && ds <= span.e;
   }
 
+  function getSpanDayInfo(task, ds) {
+    var span = normalizeTaskSpan(task);
+    if (!span || span.s === span.e) return null;
+    var totalDays = diffIsoDays(span.s, span.e) + 1;
+    if (totalDays <= 1) return null;
+    var curIdx = ds ? (diffIsoDays(span.s, ds) + 1) : 0;
+    if (ds && (curIdx < 1 || curIdx > totalDays)) curIdx = 0;
+    return {
+      s: span.s,
+      e: span.e,
+      totalDays: totalDays,
+      curIdx: curIdx,
+      rangeShort: span.s.slice(5).replace('-', '/') + '~' + span.e.slice(5).replace('-', '/'),
+      tag: curIdx ? ('[' + curIdx + '/' + totalDays + ']') : ('[' + totalDays + '일]')
+    };
+  }
+
   function isCompletedOnDate(task, dateStr) {
     return Boolean(task && task.done && task.completedAt && dateToStr(new Date(task.completedAt)) === dateStr);
   }
@@ -3977,11 +3994,13 @@
       var itemsHtml = dayTasks.map(function (t) {
         var lst = getListById(t.listId);
         var isEv = t.kind === 'event';
+        var spanInfo = getSpanDayInfo(t, ds);
+        var spanBadge = spanInfo ? '<span class="week-span-tag" title="' + esc(spanInfo.rangeShort + ' · ' + spanInfo.totalDays + '일 연속') + '">' + esc(spanInfo.tag) + '</span>' : '';
         return '<div class="week-task-item' + (t.done ? ' done' : '') + (selectedTaskId === t.id ? ' selected' : '') + '" style="--list-color:' + esc(isEv ? '#0d9488' : lst.color) + ';" draggable="true" data-week-task="' + esc(t.id) + '">' +
           '<button type="button" class="mini-chk' + (t.done ? ' checked' : '') + '" data-week-toggle="' + esc(t.id) + '" aria-label="완료 표시">' +
           (t.done ? '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '') +
           '</button>' +
-          '<div class="week-task-title">' + (isEv ? '📅 ' : '') + (t.dueTime ? '<small style="color:var(--text-faint);font-weight:800;">' + esc(t.dueTime) + '</small> ' : '') + esc(t.title) + '</div>' +
+          '<div class="week-task-title">' + spanBadge + (isEv ? '📅 ' : '') + (t.dueTime ? '<small style="color:var(--text-faint);font-weight:800;">' + esc(t.dueTime) + '</small> ' : '') + esc(t.title) + '</div>' +
           '</div>';
       }).join('') || '<div style="font-size:0.78rem;color:var(--text-faint);text-align:center;padding:1.6rem 0;">' + emptyColLabel + '</div>';
 
@@ -4059,6 +4078,7 @@
 
   function renderCalAgendaRows(dayTasks, opts) {
     var showDate = Boolean(opts && opts.showDate);
+    var dayStr = opts && opts.dayStr ? String(opts.dayStr) : '';
     if (!dayTasks || !dayTasks.length) {
       return '<div style="font-size:0.82rem;color:var(--text-faint);padding:0.45rem 0;">등록된 일정이나 할 일이 없습니다.</div>';
     }
@@ -4067,19 +4087,26 @@
       var lst = getListById(t.listId);
       var isEv = t.kind === 'event';
       var timeStr = t.dueTime ? (t.dueTime.slice(0, 5) + (t.endTime ? '~' + t.endTime.slice(0, 5) : '')) : '';
+      var spanInfo = getSpanDayInfo(t, dayStr);
       var dateStr = '';
       if (showDate) {
         var span = normalizeTaskSpan(t);
         if (span) {
-          dateStr = span.s !== span.e ? (formatShortDateKo(span.s) + ' ~ ' + formatShortDateKo(span.e)) : formatShortDateKo(span.s);
+          dateStr = span.s !== span.e
+            ? (formatShortDateKo(span.s) + ' ~ ' + formatShortDateKo(span.e) + (spanInfo ? ' · ' + spanInfo.totalDays + '일 연속' : ''))
+            : formatShortDateKo(span.s);
         }
       }
+      var spanMeta = (!showDate && spanInfo)
+        ? '<span class="meta-badge" style="font-weight:700;color:var(--primary);">↔ ' + esc(spanInfo.rangeShort) + (spanInfo.curIdx ? ' (' + spanInfo.curIdx + '/' + spanInfo.totalDays + '일차)' : '') + '</span>'
+        : '';
       return '<div class="cal-agenda-item' + (isEv ? ' is-event' : '') + (t.done ? ' done' : '') + '" style="--list-color:' + esc(lst.color) + ';" data-cal-task="' + esc(t.id) + '">' +
         '<button type="button" class="mini-chk' + (t.done ? ' checked' : '') + '" data-cal-agenda-toggle="' + esc(t.id) + '" aria-label="완료 표시">' + (t.done ? chkSvg : '') + '</button>' +
         '<div class="cal-agenda-body">' +
           '<div class="cal-agenda-title">' + (t.sticker ? esc(t.sticker) + ' ' : (isEv ? '📅 ' : '')) + esc(t.title) + '</div>' +
           '<div class="cal-agenda-meta">' +
             (dateStr ? '<span class="meta-badge" style="font-weight:700;">📆 ' + esc(dateStr) + '</span>' : '') +
+            spanMeta +
             '<span class="meta-badge"><span class="list-dot" style="background:' + esc(lst.color) + '"></span>' + esc(lst.name) + '</span>' +
             (timeStr ? '<span class="meta-badge">🕒 ' + esc(timeStr) + '</span>' : '') +
             (isEv ? '<span class="meta-badge" style="color:#0d9488;font-weight:700;">일정</span>' : '') +
@@ -4096,6 +4123,12 @@
     var gridEnd = new Date(gridStart); gridEnd.setDate(gridStart.getDate() + 41);
     var scope = getBoardScope();
     var dateMap = buildDateTaskMap(scope.gridTasks, dateToStr(gridStart), dateToStr(gridEnd));
+    Object.keys(dateMap).forEach(function (k) {
+      dateMap[k].sort(function (a, b) {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99');
+      });
+    });
     var t0 = idx.t0 || todayStr(0);
     var ymPrefix = year + '-' + String(month + 1).padStart(2, '0');
     if (!selectedCalDate || selectedCalDate.slice(0, 7) !== ymPrefix) {
@@ -4110,8 +4143,11 @@
       var pills = dayTasks.slice(0, 3).map(function (t) {
         var lst = getListById(t.listId);
         var isEv = t.kind === 'event';
-        return '<div class="cal-task-pill' + (isEv ? ' is-event' : '') + (t.done ? ' done' : '') + '" style="--list-color:' + esc(lst.color) + ';" data-cal-pill-date="' + ds + '" data-cal-task="' + esc(t.id) + '">' +
-          (t.dueTime ? esc(t.dueTime.slice(0, 5)) + ' ' : '') + esc(t.title) + '</div>';
+        var spanInfo = getSpanDayInfo(t, ds);
+        var spanHtml = spanInfo ? '<span class="cal-span-tag">' + esc(spanInfo.tag) + '</span>' : '';
+        var pillTitle = t.title + (spanInfo ? ' (' + spanInfo.rangeShort + ' · ' + spanInfo.totalDays + '일 연속' + (spanInfo.curIdx ? ' ' + spanInfo.curIdx + '일차' : '') + ')' : '');
+        return '<div class="cal-task-pill' + (isEv ? ' is-event' : '') + (t.done ? ' done' : '') + '" style="--list-color:' + esc(lst.color) + ';" title="' + esc(pillTitle) + '" data-cal-pill-date="' + ds + '" data-cal-task="' + esc(t.id) + '">' +
+          spanHtml + (t.dueTime ? esc(t.dueTime.slice(0, 5)) + ' ' : '') + esc(t.title) + '</div>';
       }).join('');
       var more = dayTasks.length > 3 ? '<div style="font-size:0.6rem;color:var(--text-faint);font-weight:700;">+' + (dayTasks.length - 3) + '</div>' : '';
       var dow = d.getDay();
@@ -4143,7 +4179,7 @@
             '</div>' +
             '<button type="button" class="icon-btn" data-cal-add-date="' + curDs + '" style="height:1.72rem;font-size:0.72rem;">＋ 추가</button>' +
           '</div>' +
-          renderCalAgendaRows(listItems) +
+          renderCalAgendaRows(listItems, { dayStr: curDs }) +
         '</div>');
       }
       var calEmptyHeading = statFilter === 'pending' ? '이달에 남은 일이 없습니다'
@@ -4188,7 +4224,7 @@
             '</div>' +
             '<button type="button" class="icon-btn primary" data-cal-add-date="' + selectedCalDate + '" style="height:1.82rem;font-size:0.74rem;background:linear-gradient(180deg,#14b8a6 0%,#0d9488 100%);border-color:#0f766e;">＋ 이 날 일정 추가</button>' +
           '</div>' +
-          renderCalAgendaRows(selTasks) +
+          renderCalAgendaRows(selTasks, { dayStr: selectedCalDate }) +
         '</div>';
       }
 
