@@ -9,5 +9,8 @@
       "database_name": "sinabro_todo_personal_db",
       "database_id": "213150a4-05cc-468f-9d2f-7df86886f70d"
     }
-  ]
+  ],
+  "ai": {
+    "binding": "AI"
+  }
 }

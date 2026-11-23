@@ -919,7 +919,8 @@
     <div class="info-box" style="font-size:0.77rem;line-height:1.5;">
       <strong>1) Bot Token:</strong> 텔레그램에서 <code>@BotFather</code> → <code>/newbot</code>으로 봇을 만들고 토큰을 복사하세요.<br>
       <strong>2) Chat ID:</strong> 내 봇에게 아무 메시지나 보낸 뒤 <code>@userinfobot</code> 또는 <code>getUpdates</code>로 확인한 숫자 ID를 입력하세요.<br>
-      <span style="color:var(--text-muted);">※ 양방향 웹훅을 연결하면 텔레그램에서 보낸 메시지가 앱의 <strong>오늘 할 일</strong>로 바로 들어옵니다.</span>
+      <span style="color:var(--text-muted);">※ 양방향 웹훅을 연결하면 텔레그램에서 보낸 메시지가 앱의 <strong>오늘 할 일</strong>로 바로 들어옵니다.</span><br>
+      <span style="color:var(--text-muted);">※ <code>"오늘 일정 요약해줘"</code>, <code>"이번 주 뭐 있어?"</code>, <code>"/ask 질문"</code>처럼 자연어로 물어보면 AI가 일정을 요약·답변합니다.</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:0.55rem;">
       <label style="font-size:0.75rem;font-weight:700;color:var(--text-muted);display:flex;flex-direction:column;gap:0.2rem;">
@@ -8661,7 +8662,8 @@
           return;
         }
         var w = res.webhook || {};
-        var msg = 'URL: ' + (w.url ? '등록됨' : '없음') + ' | 대기: ' + (w.pending_update_count || 0) + ' | DB: ' + (res.dbRow ? res.dbRow.sync_pin : '미등록');
+        var aiLabel = res.aiProvider === 'gemini' ? 'Gemini' : (res.aiProvider === 'workers_ai' ? 'Workers AI' : '기본 요약');
+        var msg = 'URL: ' + (w.url ? '등록됨' : '없음') + ' | 대기: ' + (w.pending_update_count || 0) + ' | DB: ' + (res.dbRow ? res.dbRow.sync_pin : '미등록') + ' | AI: ' + aiLabel;
         if (w.last_error_message) msg += ' | 오류: ' + w.last_error_message;
         updateTgStatus(msg, Boolean(w.last_error_message || !w.url || !res.dbRow));
       })
